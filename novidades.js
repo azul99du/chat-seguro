@@ -5,6 +5,9 @@ export const TEMAS = [["selos", "Selos"], ["mensagens", "Mensagens"], ["grupos",
 const NOME_TEMA = new Map(TEMAS);
 export const temaNome = (t) => NOME_TEMA.get(t) || null;
 export const NOVIDADES = [
+  { id: "2026-12-13-1", data: "2026-12-13", itens: [
+    { tema: "seguranca", icone: "🛡️", titulo: "Proteção do histórico neste aparelho", texto: "O histórico das conversas fica só no aparelho (cifrado). Se o navegador apagar os dados do Lacre, ele se perde. Agora o Lacre pede ao navegador para proteger esses dados, e Armazenamento mostra se a proteção está ligada (ela costuma ser aceita quando o Lacre está na tela inicial ou com as notificações ligadas). Armazenamento também mostra quando foi o último backup do histórico, e o Lacre lembra de fazer um se você tem muita conversa e nunca fez. Quando um aparelho novo entra na conta sem o histórico, aparece um aviso explicando como trazê-lo (Exportar e Importar histórico em Segurança)." },
+  ] },
   { id: "2026-11-20-2", data: "2026-11-20", itens: [
     { tema: "geral", icone: "🗑️", titulo: "Apagar os modelos de IA", texto: "Em Armazenamento, a nova parte \"Modelos de IA baixados\" mostra se o modelo de resumo e os de transcrição estão no aparelho e deixa apagar cada um, liberando o espaço. Nenhuma mensagem é apagada, e dá para baixar de novo quando quiser." },
   ] },

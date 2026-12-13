@@ -1,43 +1,44 @@
 import { createClient } from "./vendor/supabase.js";
 import qrcode from "./vendor/qrcode.js";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=57186633d8";
-import { initiate, accept, canSend, encrypt as ratchetEncrypt, decrypt as ratchetDecrypt, validHeader, genDH, randomHex, bytes as toBytes, text as toText } from "./ratchet.js?v=57186633d8";
-import { montarFigurinhas } from "./figurinhas.js?v=57186633d8";
-import { getBlob, hasBlob, putBlob, delBlob } from "./store.js?v=57186633d8";
-import { recentesDoHistorico, ultimosDoHistorico, historicoComId, todoHistorico, acharNoHistorico, metaGet, metaPut, usoLocal, limparBlobs, BLOB_MAX, blobsUsados, exportarHistorico, importarHistorico, commit, getSession, getActive, listSessions, getHistory, getSpks, addSpk, removeSpk, pruneSpks, wipeLocal, withLock } from "./store.js?v=57186633d8";
-import { citacao, citacaoGrupo, limpaCitacao, exibir, rotulo } from "./reply.js?v=57186633d8";
-import { comprimirVideo, suportaCompressao } from "./video.js?v=57186633d8";
-import { acharVideoLink } from "./videolink.js?v=57186633d8";
-import { rotuloHora, dataCompleta, rotuloNovas, textoNovas, contaOnline } from "./lista.js?v=57186633d8";
-import { resumoVistos, arcosDoAnel, textoVistos, textoLongoVistos, somarLinha, juntarLeituras, reciboDm, juntarRecibo, Escuta } from "./visto.js?v=57186633d8";
-import { lerSnapshot, textoDoSnapshot, SNAP_MAX } from "./snapshot.js?v=57186633d8";
-import { DIAS_TROCA, limpaUsuario, dataLiberada } from "./usuario.js?v=57186633d8";
-import { PALETA, estilosDaCor, primeiraLivre, corMaisDiferente, nomeDaCor } from "./cores.js?v=57186633d8";
-import { cargoDe, podeRemover, podeDarCargo, diferencaCargos, limpaFoto, cifrarFoto, abrirFoto as abrirFotoCifrada, partirTexto, mencionados, tokenMencao, sugerirMembros, MAX_MEMBROS, MAX_NOME, ehMid, limpaNome, novaChave, cifrarNome, abrirNome, embrulho, abrirEmbrulho, conteudoBate, lotes, montarGrupos, diferencaMembros, textoAviso, resumoMembros, contagem, corDoAutor } from "./grupo.js?v=57186633d8";
-import { porDia, publicavel, mesclar, resumir, sequencia, textoSequencia, tempoTexto, somarTela, noGrupoHa, ranking, totalDe, primeiroDia, diaLocal } from "./estatisticas.js?v=57186633d8";
-import { urlBusca, limpaBusca, janelaDoTrecho, limpaMusica, textoMusica, mmssCurto, combinar, destaque, PAGINA_RESULTADOS, MAX_BUSCA, termosAmpliados, termoTrilha, albumOficial, barrasDeOnda, PADRAO_TRECHO_S, MAX_TRECHO_S, MIN_TRECHO_S } from "./musica.js?v=57186633d8";
-import { NOVIDADES, limpaVisto, maisNovaId, novosDesde, dataCurta, temasPresentes, filtrar, agruparPorTema } from "./novidades.js?v=57186633d8";
-import { MAX_SUGESTAO, MAX_POR_DIA, POR_PAGINA, limpaSugestao, restantesHoje, dataCarimbo, corDaNota, limpaSugestoes, erroSugestao } from "./sugestoes.js?v=57186633d8";
-import { MODELOS, IDS_MODELOS, MODELO_PADRAO, MAX_TRANSCRICAO_S, limpaModelo, mbDoModelo, bytesDoModelo, estimativa, paraMono, limpaTranscricao } from "./transcricao.js?v=57186633d8";
-import { modeloBaixado, apagarModelo } from "./transcricao-arquivos.js?v=57186633d8";
-import * as PLM from "./playlist.js?v=57186633d8";
-import * as FILA from "./fila.js?v=57186633d8";
-import * as DIG from "./digitando.js?v=57186633d8";
-import * as POP from "./pop.js?v=57186633d8";
-import * as BUSCA from "./busca.js?v=57186633d8";
-import * as EMAIL from "./email.js?v=57186633d8";
-import * as CONV from "./convite.js?v=57186633d8";
-import * as RS from "./resumo.js?v=57186633d8";
-import { modeloResumoBaixado, baixarModeloResumo, apagarModeloResumo } from "./resumo-arquivos.js?v=57186633d8";
-import { criarMotor, sondarYoutube } from "./playlist-motor.js?v=57186633d8";
-import { ITENS, INFO, TITULOS_LOJA, tituloTexto, estadoDaLoja, silenciadoAte, emDestaque, avisosNovos, erroLoja, eSilenciado, horaFim, atrasoSusto, limpaPendentes, limpaArquivoSusto, MAX_JUMPSCARES, limpaEfeitos, efeitoAtivoDe, mensagemRecente, limpaFundos, fundoEfetivo } from "./loja.js?v=57186633d8";
-import { ACOES, LOJA, TITULOS, mediaDaLoja, coletaLigada, precoDaLoja, precoEfeito, precoFundo, precoPlaylist, PASSOS_MAX, minutosDoEfeito, regrasVazias, limpaRegras, igualRegras, marcoNovo, ajustaCampo, faixa, frase, fraseTexto, frasesLigadas, previa, textoSelos, saldoLimpo, erroRegras } from "./selos.js?v=57186633d8";
-import { riscoDeLocal as riscoDe } from "./aparelhos.js?v=57186633d8";
-import { novoId, idValido, resumo as resumoDisp, textoPendentes, nomeDoAparelho, AVISO_PENDENTE, erroAmigavel as erroDisp, ehRef, chaveSessao, limpaPrekeys, alvosDeEnvio, copiaPropriaValida, lotesDm, faltaMs, textoFalta, AVISO_RECUPERACAO, copiaGrupoValida, lotesGrupo, loteDeOutroAparelho, trabalhosDeEnvio, emLevas } from "./dispositivos.js?v=57186633d8";
-import { cleanImage, cleanVideo, cleanAudio, somDoVideo, decodificarAudio, trechoPcm, pcm16ParaWav, sealBytes, openBytes } from "./media.js?v=57186633d8";
-import { gerarSenha, empacotar, abrir as abrirHistorico, MIN_SENHA_ARQUIVO } from "./historico.js?v=57186633d8";
-import { LADO, CAMINHO_OK, TIPOS_ENTRADA, desenhar, codificar, caminhoNovo } from "./avatar.js?v=57186633d8";
-import { createKeys, getLocalKeys, encrypt, decrypt, makeBackup, restoreBackup, safetyCode, mesmaChavePublica, fingerprint, deleteLocalKeys } from "./crypto.js?v=57186633d8";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=e0bf2ea60e";
+import { initiate, accept, canSend, encrypt as ratchetEncrypt, decrypt as ratchetDecrypt, validHeader, genDH, randomHex, bytes as toBytes, text as toText } from "./ratchet.js?v=e0bf2ea60e";
+import { montarFigurinhas } from "./figurinhas.js?v=e0bf2ea60e";
+import { getBlob, hasBlob, putBlob, delBlob } from "./store.js?v=e0bf2ea60e";
+import { recentesDoHistorico, ultimosDoHistorico, historicoComId, todoHistorico, acharNoHistorico, metaGet, metaPut, usoLocal, limparBlobs, BLOB_MAX, blobsUsados, exportarHistorico, importarHistorico, commit, getSession, getActive, listSessions, getHistory, getSpks, addSpk, removeSpk, pruneSpks, wipeLocal, withLock } from "./store.js?v=e0bf2ea60e";
+import { citacao, citacaoGrupo, limpaCitacao, exibir, rotulo } from "./reply.js?v=e0bf2ea60e";
+import { comprimirVideo, suportaCompressao } from "./video.js?v=e0bf2ea60e";
+import { acharVideoLink } from "./videolink.js?v=e0bf2ea60e";
+import { rotuloHora, dataCompleta, rotuloNovas, textoNovas, contaOnline } from "./lista.js?v=e0bf2ea60e";
+import { resumoVistos, arcosDoAnel, textoVistos, textoLongoVistos, somarLinha, juntarLeituras, reciboDm, juntarRecibo, Escuta } from "./visto.js?v=e0bf2ea60e";
+import { lerSnapshot, textoDoSnapshot, SNAP_MAX } from "./snapshot.js?v=e0bf2ea60e";
+import { DIAS_TROCA, limpaUsuario, dataLiberada } from "./usuario.js?v=e0bf2ea60e";
+import { PALETA, estilosDaCor, primeiraLivre, corMaisDiferente, nomeDaCor } from "./cores.js?v=e0bf2ea60e";
+import { cargoDe, podeRemover, podeDarCargo, diferencaCargos, limpaFoto, cifrarFoto, abrirFoto as abrirFotoCifrada, partirTexto, mencionados, tokenMencao, sugerirMembros, MAX_MEMBROS, MAX_NOME, ehMid, limpaNome, novaChave, cifrarNome, abrirNome, embrulho, abrirEmbrulho, conteudoBate, lotes, montarGrupos, diferencaMembros, textoAviso, resumoMembros, contagem, corDoAutor } from "./grupo.js?v=e0bf2ea60e";
+import { porDia, publicavel, mesclar, resumir, sequencia, textoSequencia, tempoTexto, somarTela, noGrupoHa, ranking, totalDe, primeiroDia, diaLocal } from "./estatisticas.js?v=e0bf2ea60e";
+import { urlBusca, limpaBusca, janelaDoTrecho, limpaMusica, textoMusica, mmssCurto, combinar, destaque, PAGINA_RESULTADOS, MAX_BUSCA, termosAmpliados, termoTrilha, albumOficial, barrasDeOnda, PADRAO_TRECHO_S, MAX_TRECHO_S, MIN_TRECHO_S } from "./musica.js?v=e0bf2ea60e";
+import { NOVIDADES, limpaVisto, maisNovaId, novosDesde, dataCurta, temasPresentes, filtrar, agruparPorTema } from "./novidades.js?v=e0bf2ea60e";
+import { MAX_SUGESTAO, MAX_POR_DIA, POR_PAGINA, limpaSugestao, restantesHoje, dataCarimbo, corDaNota, limpaSugestoes, erroSugestao } from "./sugestoes.js?v=e0bf2ea60e";
+import { MODELOS, IDS_MODELOS, MODELO_PADRAO, MAX_TRANSCRICAO_S, limpaModelo, mbDoModelo, bytesDoModelo, estimativa, paraMono, limpaTranscricao } from "./transcricao.js?v=e0bf2ea60e";
+import { modeloBaixado, apagarModelo } from "./transcricao-arquivos.js?v=e0bf2ea60e";
+import * as PLM from "./playlist.js?v=e0bf2ea60e";
+import * as FILA from "./fila.js?v=e0bf2ea60e";
+import * as DIG from "./digitando.js?v=e0bf2ea60e";
+import * as POP from "./pop.js?v=e0bf2ea60e";
+import * as BUSCA from "./busca.js?v=e0bf2ea60e";
+import * as EMAIL from "./email.js?v=e0bf2ea60e";
+import * as CONV from "./convite.js?v=e0bf2ea60e";
+import * as RS from "./resumo.js?v=e0bf2ea60e";
+import * as DL from "./dados-locais.js?v=e0bf2ea60e";
+import { modeloResumoBaixado, baixarModeloResumo, apagarModeloResumo } from "./resumo-arquivos.js?v=e0bf2ea60e";
+import { criarMotor, sondarYoutube } from "./playlist-motor.js?v=e0bf2ea60e";
+import { ITENS, INFO, TITULOS_LOJA, tituloTexto, estadoDaLoja, silenciadoAte, emDestaque, avisosNovos, erroLoja, eSilenciado, horaFim, atrasoSusto, limpaPendentes, limpaArquivoSusto, MAX_JUMPSCARES, limpaEfeitos, efeitoAtivoDe, mensagemRecente, limpaFundos, fundoEfetivo } from "./loja.js?v=e0bf2ea60e";
+import { ACOES, LOJA, TITULOS, mediaDaLoja, coletaLigada, precoDaLoja, precoEfeito, precoFundo, precoPlaylist, PASSOS_MAX, minutosDoEfeito, regrasVazias, limpaRegras, igualRegras, marcoNovo, ajustaCampo, faixa, frase, fraseTexto, frasesLigadas, previa, textoSelos, saldoLimpo, erroRegras } from "./selos.js?v=e0bf2ea60e";
+import { riscoDeLocal as riscoDe } from "./aparelhos.js?v=e0bf2ea60e";
+import { novoId, idValido, resumo as resumoDisp, textoPendentes, nomeDoAparelho, AVISO_PENDENTE, erroAmigavel as erroDisp, ehRef, chaveSessao, limpaPrekeys, alvosDeEnvio, copiaPropriaValida, lotesDm, faltaMs, textoFalta, AVISO_RECUPERACAO, copiaGrupoValida, lotesGrupo, loteDeOutroAparelho, trabalhosDeEnvio, emLevas } from "./dispositivos.js?v=e0bf2ea60e";
+import { cleanImage, cleanVideo, cleanAudio, somDoVideo, decodificarAudio, trechoPcm, pcm16ParaWav, sealBytes, openBytes } from "./media.js?v=e0bf2ea60e";
+import { gerarSenha, empacotar, abrir as abrirHistorico, MIN_SENHA_ARQUIVO } from "./historico.js?v=e0bf2ea60e";
+import { LADO, CAMINHO_OK, TIPOS_ENTRADA, desenhar, codificar, caminhoNovo } from "./avatar.js?v=e0bf2ea60e";
+import { createKeys, getLocalKeys, encrypt, decrypt, makeBackup, restoreBackup, safetyCode, mesmaChavePublica, fingerprint, deleteLocalKeys } from "./crypto.js?v=e0bf2ea60e";
 
 const avisoDoLinkEmail = (() => { try { return EMAIL.avisoDoLink(location.hash || location.search); } catch { return null; } })(); // (o link de confirmação do e-mail volta ao site com o resultado no endereço)
 let conviteLink = (() => { // link de convite de grupo (#convite=segredo.chave): guardado só nesta aba até a pessoa decidir
@@ -260,6 +261,7 @@ async function start() {
   ensureSpk();
   await loadContacts();
   atualizarAviso2fa();
+  pedirProtecaoDados().catch(() => {}); setTimeout(() => { avisoAparelhoNovo().then((mostrou) => { if (!mostrou) lembrarBackup(); }).catch(() => {}); }, 3500);
   sb.channel("msgs", { config: { private: true } })
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `recipient_id=eq.${uid}` }, (p) => naFila(() => onIncoming(p.new)))
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `sender_id=eq.${uid}` }, (p) => {
@@ -445,6 +447,7 @@ async function exportarMeuHistorico() {
     const url = URL.createObjectURL(new Blob([texto], { type: "application/octet-stream" }));
     const a = el("a"); a.href = url; a.download = `lacre-historico-${new Date().toISOString().slice(0, 10)}.lacre`; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
+    try { localStorage.setItem(chaveBackup(), String(Date.now())); } catch {}
     msgMfa(`Arquivo gerado com ${itens.length} mensagens. Guarde-o só onde você controla e apague depois de importar.`, true);
   } catch { msgMfa("Não foi possível gerar o arquivo."); }
 }
@@ -749,7 +752,7 @@ async function desenharArmazenamento() {
     $("arm-stk-txt").textContent = `${u.figurinhas} ${u.figurinhas === 1 ? "figurinha" : "figurinhas"}`; $("arm-stk-tam").textContent = fmtBytes(u.figurinhasBytes);
     $("arm-limpar").disabled = c.arquivos === 0; $("arm-resumo").textContent = `${fmtBytes(c.bytes)} neste aparelho`;
   } catch { $("arm-cache-txt").textContent = "Não foi possível ler agora."; }
-  desenharModelosIA().catch(() => {});
+  desenharModelosIA().catch(() => {}); desenharProtecao().catch(() => {});
   $("arm-srv-txt").textContent = "Calculando…"; pintaUso("arm-srv-bar", 0, 1);
   const { data, error } = await sb.rpc("meu_uso_arquivos");
   if (error || !data?.[0]) { $("arm-srv-txt").textContent = "Não foi possível ver agora. Tente de novo mais tarde."; return; }
@@ -757,6 +760,33 @@ async function desenharArmazenamento() {
   $("arm-srv-txt").textContent = `${fmtBytes(bytes)} de ${fmtBytes(LIMITE_SERVIDOR)} · ${n} ${n === 1 ? "arquivo" : "arquivos"}`; pintaUso("arm-srv-bar", bytes, LIMITE_SERVIDOR);
 }
 $("arm-btn").onclick = async () => { $("arm-msg").textContent = ""; $("arm-srv-txt").textContent = "Calculando…"; $("armaz").showModal(); await desenharArmazenamento(); }; // (limpa antes de abrir: nunca aparece o valor da vez anterior)
+// ---------- Proteção dos dados deste aparelho, backup do histórico e aviso de aparelho novo ----------
+// O histórico e a chave ficam só neste aparelho. Sem "armazenamento persistente", o navegador (Chrome no Android, por exemplo) pode apagar tudo sozinho quando falta espaço:
+// foi o que apagou o histórico de um celular. Por isso o Lacre PEDE proteção ao navegador, mostra se ela está ligada, lembra de fazer backup e avisa quando um aparelho entra sem histórico.
+async function estadoDaProtecao() { try { if (!navigator.storage?.persisted) return { suportado: false }; return { suportado: true, persistido: await navigator.storage.persisted() }; } catch { return { suportado: false }; } }
+async function pedirProtecaoDados() { try { if (navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch {} return estadoDaProtecao(); }
+const chaveBackup = () => `lacre:backup:${me.id}`, chaveLembrete = () => `lacre:lembrete-backup:${me.id}`;
+const lerNum = (k) => { try { const v = Number(localStorage.getItem(k)); return Number.isFinite(v) && v > 0 ? v : null; } catch { return null; } };
+async function desenharProtecao() {
+  const e = DL.estadoProtecao(await estadoDaProtecao()); $("arm-prot-t").textContent = e.titulo; $("arm-prot-txt").textContent = e.texto; $("arm-prot-pedir").hidden = e.estado !== "nao-garantida"; // (o botão só aparece quando falta proteção)
+  $("arm-bk-txt").textContent = DL.textoBackup(lerNum(chaveBackup()));
+}
+$("arm-prot-pedir").onclick = async () => { const antes = await estadoDaProtecao(); await pedirProtecaoDados(); await desenharProtecao(); const depois = await estadoDaProtecao(); if (antes.persistido === false && depois.persistido === false) $("arm-msg").textContent = DL.dicaProtecaoNegada; else if (depois.persistido) $("arm-msg").textContent = "Pronto: o navegador vai proteger os dados do Lacre."; };
+$("arm-bk-fazer").onclick = async () => { $("armaz").close(); await abrirSeguranca(); await exportarMeuHistorico(); };
+const nadaAbertoPorCima = () => !document.querySelector("dialog[open]");
+async function avisoAparelhoNovo() { // true se mostrou o aviso
+  if (!me || !nadaAbertoPorCima() || !dispResumo.souAprovado) return false; const id = meuAparelhoId || dispResumo.eu?.ref || ""; if (!id) return false;
+  const chave = `lacre:aviso-aparelho-novo:${me.id}:${id}`; let jaAvisado = false; try { jaAvisado = localStorage.getItem(chave) === "1"; } catch {}
+  const u = await usoLocal(me.id).catch(() => null); if (!u || !DL.deveAvisarAparelhoNovo({ mensagensLocais: u.mensagens, lista: dispResumo.lista, jaAvisado })) return false;
+  try { localStorage.setItem(chave, "1"); } catch {}
+  const r = await choose("Este aparelho não tem o histórico antigo", DL.TEXTO_APARELHO_NOVO, [{ value: "ir", label: "Abrir Segurança", cls: "primary" }, { value: "", label: "Entendi", cls: "ghost" }]); if (r === "ir") await abrirSeguranca(); return true;
+}
+async function lembrarBackup() {
+  if (!me || !nadaAbertoPorCima()) return; const u = await usoLocal(me.id).catch(() => null); if (!u || !DL.deveLembrarBackup({ mensagens: u.mensagens, ultimoBackupMs: lerNum(chaveBackup()), ultimoLembreteMs: lerNum(chaveLembrete()) })) return;
+  try { localStorage.setItem(chaveLembrete(), String(Date.now())); } catch {}
+  const r = await choose("Faça um backup do histórico", `O histórico das suas conversas (${u.mensagens} mensagens) fica só neste aparelho. Se o navegador apagar os dados do Lacre, ele se perde. O backup é um arquivo trancado por uma senha, que não vai para o servidor.`, [{ value: "sim", label: "Fazer o backup agora", cls: "primary" }, { value: "", label: "Depois", cls: "ghost" }]);
+  if (r === "sim") { await abrirSeguranca(); await exportarMeuHistorico(); }
+}
 async function desenharModelosIA() { // quais modelos de IA estão no aparelho (cada um com botão para apagar)
   const rsOk = await modeloResumoBaixado(), tr = []; for (const id of IDS_MODELOS) if (await modeloBaixado(id)) tr.push(`${MODELOS[id].nome} (${mbDoModelo(id)} MB)`);
   $("arm-ia-resumo-txt").textContent = rsOk ? `Instalado: ${RS.mbTotais()} MB` : "Não está instalado"; $("arm-ia-resumo-apagar").hidden = !rsOk;
@@ -3395,6 +3425,7 @@ async function ligarNotificacoes() {
     return note(iphone ? "No iPhone, as notificações só funcionam com o Lacre instalado na tela inicial: toque em Compartilhar e depois em “Adicionar à Tela de Início”, abra o Lacre por lá e ligue o sino de novo." : "Este navegador não tem notificações. Use o Chrome, o Edge ou o Firefox atualizado.");
   }
   if ((await Notification.requestPermission()) !== "granted") return note("As notificações estão bloqueadas para este site. Libere nas configurações do navegador (ícone do cadeado ao lado do endereço) e toque no sino de novo.");
+  pedirProtecaoDados().catch(() => {}); // (com as notificações ligadas o navegador costuma aceitar proteger os dados do Lacre)
   const reg = await registrarSW(); if (!reg) throw new Error("sem service worker");
   const { chave } = await (await fetch(FN_URL)).json();
   let sub = await reg.pushManager.getSubscription();
