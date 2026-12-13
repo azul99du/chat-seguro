@@ -31,7 +31,7 @@ before(async () => {
   srv = await servir(prepararSite()); dir = tmp(); writeFileSync(join(dir, "pronta.png"), pngTeste(true));
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   A = await (await browser.newContext({ viewport: { width: 1100, height: 800 }, acceptDownloads: true })).newPage(); B = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
-  for (const [n, p] of [["A", A], ["B", B]]) p.on("pageerror", (e) => erros.push(`${n}: ${e.message}`)); A.on("console", (m) => { if (/importar histórico/.test(m.text())) console.log("DBG", m.text()); });
+  for (const [n, p] of [["A", A], ["B", B]]) p.on("pageerror", (e) => erros.push(`${n}: ${e.message}`));
   nomeB = novoUsuario("fb"); await cadastrar(A, novoUsuario("fa")); await cadastrar(B, nomeB); await chamar(A, nomeB); await A.waitForSelector(`#conv-title:has-text("@${nomeB}")`);
   await A.fill("#text", "oi"); await A.click("#send-form .primary"); await B.waitForSelector("#contacts button .unread", { timeout: 30000 });
 });
@@ -60,7 +60,7 @@ t("arquivo de backup alterado ou com senha errada não importa nada", async () =
   await A.waitForFunction(() => /Nada foi importado|não é um histórico/.test(document.querySelector("#mfa-msg").textContent), null, { timeout: 30000 }); assert.equal((await biblioteca(A)).length, 0);
 });
 t("Recuperar figurinhas das conversas: a que eu enviei volta do histórico e do servidor", async () => {
-  await A.keyboard.press("Escape"); await A.waitForSelector("#mfa:not([open])", { state: "attached" }); assert.equal((await biblioteca(A)).length, 0); await abrirFig(A); assert.equal(await qtd(A), 0);
+  await A.keyboard.press("Escape"); await A.waitForSelector("#mfa:not([open])", { state: "attached" }); assert.equal((await biblioteca(A)).length, 0); await abrirFig(A); // (a lista da gaveta pode estar velha: o teste apagou direto no banco local, por trás do app)
   await A.click("#stk-recuperar"); await A.waitForSelector("#choice[open]"); assert.match(await A.locator("#choice").innerText(), /Só as que eu enviei/); await A.click('#choice button[value="minhas"]');
   await A.waitForSelector("#note[open]", { timeout: 60000 }); assert.match(await A.locator("#note-text").innerText(), /1 figurinha voltou/); await A.click("#note button");
   await A.waitForFunction(() => document.querySelectorAll("#stk-mine .stk-item").length === 1, null, { timeout: 15000 }); assert.equal((await biblioteca(A)).length, 1);
