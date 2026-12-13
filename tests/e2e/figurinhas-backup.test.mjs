@@ -31,7 +31,7 @@ before(async () => {
   srv = await servir(prepararSite()); dir = tmp(); writeFileSync(join(dir, "pronta.png"), pngTeste(true));
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   A = await (await browser.newContext({ viewport: { width: 1100, height: 800 }, acceptDownloads: true })).newPage(); B = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
-  for (const [n, p] of [["A", A], ["B", B]]) p.on("pageerror", (e) => erros.push(`${n}: ${e.message}`));
+  for (const [n, p] of [["A", A], ["B", B]]) p.on("pageerror", (e) => erros.push(`${n}: ${e.message}`)); A.on("console", (m) => { if (/importar histórico/.test(m.text())) console.log("DBG", m.text()); });
   nomeB = novoUsuario("fb"); await cadastrar(A, novoUsuario("fa")); await cadastrar(B, nomeB); await chamar(A, nomeB); await A.waitForSelector(`#conv-title:has-text("@${nomeB}")`);
   await A.fill("#text", "oi"); await A.click("#send-form .primary"); await B.waitForSelector("#contacts button .unread", { timeout: 30000 });
 });

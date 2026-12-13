@@ -135,14 +135,16 @@ export async function putSticker(uid, st) { // st: { id, mime, w, h, anim, t, u,
 // Para o backup do histórico: as figurinhas também vão no arquivo (cada uma com os bytes em base64) e voltam sem repetir nem passar do limite da biblioteca.
 export async function exportarFigurinhas(uid) { return (await listStickers(uid)).map(({ bytes, ...r }) => ({ f: { id: r.id, mime: r.mime, w: r.w, h: r.h, anim: !!r.anim, t: r.t, u: r.u || 0, b: b64(bytes) } })); }
 export async function importarFigurinhas(uid, lista, max = 80) { // lista: [{ id, mime, w, h, anim, t, u, bytes }] já conferidas; só acrescenta o que não existe e até "max" na biblioteca
-  const t = await tx(["stickers"], "readwrite"), s = t.objectStore("stickers"), rng = range(uid + "|"), existentes = new Set((await req(s.getAllKeys(rng))).map((k) => String(k).split("|")[1]));
-  let novas = 0, repetidas = 0, cheia = 0;
+  const rng = range(uid + "|"), existentes = new Set((await listKeys(uid, rng)));
+  let novas = 0, repetidas = 0, cheia = 0; const gravar = [];
   for (const st of lista) {
     if (existentes.has(st.id)) { repetidas++; continue; } if (existentes.size >= max) { cheia++; continue; }
-    const { bytes, ...resto } = st; s.put(await seal(uid, { ...resto, b: b64(bytes) }), stKey(uid, st.id)); existentes.add(st.id); novas++;
+    const { bytes, ...resto } = st; gravar.push([stKey(uid, st.id), await seal(uid, { ...resto, b: b64(bytes) })]); existentes.add(st.id); novas++; // cifra ANTES de abrir a transação: um await de criptografia lá dentro faz o IndexedDB fechá-la
   }
-  await done(t); return { novas, repetidas, cheia };
+  if (gravar.length) { const t = await tx(["stickers"], "readwrite"), s = t.objectStore("stickers"); for (const [k, rec] of gravar) s.put(rec, k); await done(t); }
+  return { novas, repetidas, cheia };
 }
+async function listKeys(uid, rng) { return (await req((await tx(["stickers"], "readonly")).objectStore("stickers").getAllKeys(rng))).map((k) => String(k).split("|")[1]); }
 export async function delSticker(uid, id) { const t = await tx(["stickers"], "readwrite"); t.objectStore("stickers").delete(stKey(uid, id)); await done(t); }
 
 // ---------- Cache de arquivos baixados (áudio, foto, figurinha) ----------
