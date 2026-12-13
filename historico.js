@@ -47,9 +47,14 @@ export async function abrir(uid, texto, senha) {
 }
 const UUID = /^[0-9a-f-]{36}$/;
 // só entram itens bem formados (mesmo vindo de um arquivo nosso)
+const HEX32 = /^[0-9a-f]{32}$/, MIMES_FIG = ["image/png", "image/webp", "image/gif", "image/apng"];
+const figOk = (f) => f && typeof f === "object" && HEX32.test(f.id) && MIMES_FIG.includes(f.mime) && Number.isSafeInteger(f.w) && f.w > 0 && f.w <= 4096 && Number.isSafeInteger(f.h) && f.h > 0 && f.h <= 4096
+  && typeof f.b === "string" && f.b.length > 0 && f.b.length <= 30 * 1048576 && (f.t == null || Number.isFinite(f.t)) && (f.u == null || Number.isFinite(f.u));
 export function validar(itens) {
   if (!Array.isArray(itens) || itens.length > MAX_ITENS) throw new Error("formato");
-  return itens.filter((x) => x && typeof x === "object" && UUID.test(x.p) && Number.isSafeInteger(x.i) && x.i > 0
+  return itens.filter((x) => (x && typeof x === "object" && x.f !== undefined && figOk(x.f)) || x && typeof x === "object" && UUID.test(x.p) && Number.isSafeInteger(x.i) && x.i > 0
     && x.e && typeof x.e === "object" && x.e.content && typeof x.e.content === "object" && typeof x.e.content.type === "string" && x.e.content.type.length <= 30
     && (x.e.at == null || typeof x.e.at === "string"));
 }
+// Separa o que veio no arquivo: mensagens do histórico e figurinhas
+export const separar = (itens) => ({ mensagens: itens.filter((x) => x.e), figurinhas: itens.filter((x) => x.f).map((x) => x.f) });

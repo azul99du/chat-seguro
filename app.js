@@ -1,44 +1,45 @@
 import { createClient } from "./vendor/supabase.js";
 import qrcode from "./vendor/qrcode.js";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=e0bf2ea60e";
-import { initiate, accept, canSend, encrypt as ratchetEncrypt, decrypt as ratchetDecrypt, validHeader, genDH, randomHex, bytes as toBytes, text as toText } from "./ratchet.js?v=e0bf2ea60e";
-import { montarFigurinhas } from "./figurinhas.js?v=e0bf2ea60e";
-import { getBlob, hasBlob, putBlob, delBlob } from "./store.js?v=e0bf2ea60e";
-import { recentesDoHistorico, ultimosDoHistorico, historicoComId, todoHistorico, acharNoHistorico, metaGet, metaPut, usoLocal, limparBlobs, BLOB_MAX, blobsUsados, exportarHistorico, importarHistorico, commit, getSession, getActive, listSessions, getHistory, getSpks, addSpk, removeSpk, pruneSpks, wipeLocal, withLock } from "./store.js?v=e0bf2ea60e";
-import { citacao, citacaoGrupo, limpaCitacao, exibir, rotulo } from "./reply.js?v=e0bf2ea60e";
-import { comprimirVideo, suportaCompressao } from "./video.js?v=e0bf2ea60e";
-import { acharVideoLink } from "./videolink.js?v=e0bf2ea60e";
-import { rotuloHora, dataCompleta, rotuloNovas, textoNovas, contaOnline } from "./lista.js?v=e0bf2ea60e";
-import { resumoVistos, arcosDoAnel, textoVistos, textoLongoVistos, somarLinha, juntarLeituras, reciboDm, juntarRecibo, Escuta } from "./visto.js?v=e0bf2ea60e";
-import { lerSnapshot, textoDoSnapshot, SNAP_MAX } from "./snapshot.js?v=e0bf2ea60e";
-import { DIAS_TROCA, limpaUsuario, dataLiberada } from "./usuario.js?v=e0bf2ea60e";
-import { PALETA, estilosDaCor, primeiraLivre, corMaisDiferente, nomeDaCor } from "./cores.js?v=e0bf2ea60e";
-import { cargoDe, podeRemover, podeDarCargo, diferencaCargos, limpaFoto, cifrarFoto, abrirFoto as abrirFotoCifrada, partirTexto, mencionados, tokenMencao, sugerirMembros, MAX_MEMBROS, MAX_NOME, ehMid, limpaNome, novaChave, cifrarNome, abrirNome, embrulho, abrirEmbrulho, conteudoBate, lotes, montarGrupos, diferencaMembros, textoAviso, resumoMembros, contagem, corDoAutor } from "./grupo.js?v=e0bf2ea60e";
-import { porDia, publicavel, mesclar, resumir, sequencia, textoSequencia, tempoTexto, somarTela, noGrupoHa, ranking, totalDe, primeiroDia, diaLocal } from "./estatisticas.js?v=e0bf2ea60e";
-import { urlBusca, limpaBusca, janelaDoTrecho, limpaMusica, textoMusica, mmssCurto, combinar, destaque, PAGINA_RESULTADOS, MAX_BUSCA, termosAmpliados, termoTrilha, albumOficial, barrasDeOnda, PADRAO_TRECHO_S, MAX_TRECHO_S, MIN_TRECHO_S } from "./musica.js?v=e0bf2ea60e";
-import { NOVIDADES, limpaVisto, maisNovaId, novosDesde, dataCurta, temasPresentes, filtrar, agruparPorTema } from "./novidades.js?v=e0bf2ea60e";
-import { MAX_SUGESTAO, MAX_POR_DIA, POR_PAGINA, limpaSugestao, restantesHoje, dataCarimbo, corDaNota, limpaSugestoes, erroSugestao } from "./sugestoes.js?v=e0bf2ea60e";
-import { MODELOS, IDS_MODELOS, MODELO_PADRAO, MAX_TRANSCRICAO_S, limpaModelo, mbDoModelo, bytesDoModelo, estimativa, paraMono, limpaTranscricao } from "./transcricao.js?v=e0bf2ea60e";
-import { modeloBaixado, apagarModelo } from "./transcricao-arquivos.js?v=e0bf2ea60e";
-import * as PLM from "./playlist.js?v=e0bf2ea60e";
-import * as FILA from "./fila.js?v=e0bf2ea60e";
-import * as DIG from "./digitando.js?v=e0bf2ea60e";
-import * as POP from "./pop.js?v=e0bf2ea60e";
-import * as BUSCA from "./busca.js?v=e0bf2ea60e";
-import * as EMAIL from "./email.js?v=e0bf2ea60e";
-import * as CONV from "./convite.js?v=e0bf2ea60e";
-import * as RS from "./resumo.js?v=e0bf2ea60e";
-import * as DL from "./dados-locais.js?v=e0bf2ea60e";
-import { modeloResumoBaixado, baixarModeloResumo, apagarModeloResumo } from "./resumo-arquivos.js?v=e0bf2ea60e";
-import { criarMotor, sondarYoutube } from "./playlist-motor.js?v=e0bf2ea60e";
-import { ITENS, INFO, TITULOS_LOJA, tituloTexto, estadoDaLoja, silenciadoAte, emDestaque, avisosNovos, erroLoja, eSilenciado, horaFim, atrasoSusto, limpaPendentes, limpaArquivoSusto, MAX_JUMPSCARES, limpaEfeitos, efeitoAtivoDe, mensagemRecente, limpaFundos, fundoEfetivo } from "./loja.js?v=e0bf2ea60e";
-import { ACOES, LOJA, TITULOS, mediaDaLoja, coletaLigada, precoDaLoja, precoEfeito, precoFundo, precoPlaylist, PASSOS_MAX, minutosDoEfeito, regrasVazias, limpaRegras, igualRegras, marcoNovo, ajustaCampo, faixa, frase, fraseTexto, frasesLigadas, previa, textoSelos, saldoLimpo, erroRegras } from "./selos.js?v=e0bf2ea60e";
-import { riscoDeLocal as riscoDe } from "./aparelhos.js?v=e0bf2ea60e";
-import { novoId, idValido, resumo as resumoDisp, textoPendentes, nomeDoAparelho, AVISO_PENDENTE, erroAmigavel as erroDisp, ehRef, chaveSessao, limpaPrekeys, alvosDeEnvio, copiaPropriaValida, lotesDm, faltaMs, textoFalta, AVISO_RECUPERACAO, copiaGrupoValida, lotesGrupo, loteDeOutroAparelho, trabalhosDeEnvio, emLevas } from "./dispositivos.js?v=e0bf2ea60e";
-import { cleanImage, cleanVideo, cleanAudio, somDoVideo, decodificarAudio, trechoPcm, pcm16ParaWav, sealBytes, openBytes } from "./media.js?v=e0bf2ea60e";
-import { gerarSenha, empacotar, abrir as abrirHistorico, MIN_SENHA_ARQUIVO } from "./historico.js?v=e0bf2ea60e";
-import { LADO, CAMINHO_OK, TIPOS_ENTRADA, desenhar, codificar, caminhoNovo } from "./avatar.js?v=e0bf2ea60e";
-import { createKeys, getLocalKeys, encrypt, decrypt, makeBackup, restoreBackup, safetyCode, mesmaChavePublica, fingerprint, deleteLocalKeys } from "./crypto.js?v=e0bf2ea60e";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=0c4867f545";
+import { initiate, accept, canSend, encrypt as ratchetEncrypt, decrypt as ratchetDecrypt, validHeader, genDH, randomHex, bytes as toBytes, text as toText } from "./ratchet.js?v=0c4867f545";
+import { montarFigurinhas } from "./figurinhas.js?v=0c4867f545";
+import { getBlob, hasBlob, putBlob, delBlob } from "./store.js?v=0c4867f545";
+import { recentesDoHistorico, ultimosDoHistorico, historicoComId, todoHistorico, acharNoHistorico, metaGet, metaPut, usoLocal, limparBlobs, BLOB_MAX, blobsUsados, exportarHistorico, importarHistorico, exportarFigurinhas, importarFigurinhas, commit, getSession, getActive, listSessions, getHistory, getSpks, addSpk, removeSpk, pruneSpks, wipeLocal, withLock } from "./store.js?v=0c4867f545";
+import { citacao, citacaoGrupo, limpaCitacao, exibir, rotulo } from "./reply.js?v=0c4867f545";
+import { comprimirVideo, suportaCompressao } from "./video.js?v=0c4867f545";
+import { acharVideoLink } from "./videolink.js?v=0c4867f545";
+import { rotuloHora, dataCompleta, rotuloNovas, textoNovas, contaOnline } from "./lista.js?v=0c4867f545";
+import { resumoVistos, arcosDoAnel, textoVistos, textoLongoVistos, somarLinha, juntarLeituras, reciboDm, juntarRecibo, Escuta } from "./visto.js?v=0c4867f545";
+import { lerSnapshot, textoDoSnapshot, SNAP_MAX } from "./snapshot.js?v=0c4867f545";
+import { DIAS_TROCA, limpaUsuario, dataLiberada } from "./usuario.js?v=0c4867f545";
+import { PALETA, estilosDaCor, primeiraLivre, corMaisDiferente, nomeDaCor } from "./cores.js?v=0c4867f545";
+import { cargoDe, podeRemover, podeDarCargo, diferencaCargos, limpaFoto, cifrarFoto, abrirFoto as abrirFotoCifrada, partirTexto, mencionados, tokenMencao, sugerirMembros, MAX_MEMBROS, MAX_NOME, ehMid, limpaNome, novaChave, cifrarNome, abrirNome, embrulho, abrirEmbrulho, conteudoBate, lotes, montarGrupos, diferencaMembros, textoAviso, resumoMembros, contagem, corDoAutor } from "./grupo.js?v=0c4867f545";
+import { porDia, publicavel, mesclar, resumir, sequencia, textoSequencia, tempoTexto, somarTela, noGrupoHa, ranking, totalDe, primeiroDia, diaLocal } from "./estatisticas.js?v=0c4867f545";
+import { urlBusca, limpaBusca, janelaDoTrecho, limpaMusica, textoMusica, mmssCurto, combinar, destaque, PAGINA_RESULTADOS, MAX_BUSCA, termosAmpliados, termoTrilha, albumOficial, barrasDeOnda, PADRAO_TRECHO_S, MAX_TRECHO_S, MIN_TRECHO_S } from "./musica.js?v=0c4867f545";
+import { NOVIDADES, limpaVisto, maisNovaId, novosDesde, dataCurta, temasPresentes, filtrar, agruparPorTema } from "./novidades.js?v=0c4867f545";
+import { MAX_SUGESTAO, MAX_POR_DIA, POR_PAGINA, limpaSugestao, restantesHoje, dataCarimbo, corDaNota, limpaSugestoes, erroSugestao } from "./sugestoes.js?v=0c4867f545";
+import { MODELOS, IDS_MODELOS, MODELO_PADRAO, MAX_TRANSCRICAO_S, limpaModelo, mbDoModelo, bytesDoModelo, estimativa, paraMono, limpaTranscricao } from "./transcricao.js?v=0c4867f545";
+import { modeloBaixado, apagarModelo } from "./transcricao-arquivos.js?v=0c4867f545";
+import * as PLM from "./playlist.js?v=0c4867f545";
+import * as FILA from "./fila.js?v=0c4867f545";
+import * as DIG from "./digitando.js?v=0c4867f545";
+import * as POP from "./pop.js?v=0c4867f545";
+import * as BUSCA from "./busca.js?v=0c4867f545";
+import * as EMAIL from "./email.js?v=0c4867f545";
+import * as CONV from "./convite.js?v=0c4867f545";
+import * as RS from "./resumo.js?v=0c4867f545";
+import * as DL from "./dados-locais.js?v=0c4867f545";
+import { detectar as detectarFigurinha } from "./sticker.js?v=0c4867f545";
+import { modeloResumoBaixado, baixarModeloResumo, apagarModeloResumo } from "./resumo-arquivos.js?v=0c4867f545";
+import { criarMotor, sondarYoutube } from "./playlist-motor.js?v=0c4867f545";
+import { ITENS, INFO, TITULOS_LOJA, tituloTexto, estadoDaLoja, silenciadoAte, emDestaque, avisosNovos, erroLoja, eSilenciado, horaFim, atrasoSusto, limpaPendentes, limpaArquivoSusto, MAX_JUMPSCARES, limpaEfeitos, efeitoAtivoDe, mensagemRecente, limpaFundos, fundoEfetivo } from "./loja.js?v=0c4867f545";
+import { ACOES, LOJA, TITULOS, mediaDaLoja, coletaLigada, precoDaLoja, precoEfeito, precoFundo, precoPlaylist, PASSOS_MAX, minutosDoEfeito, regrasVazias, limpaRegras, igualRegras, marcoNovo, ajustaCampo, faixa, frase, fraseTexto, frasesLigadas, previa, textoSelos, saldoLimpo, erroRegras } from "./selos.js?v=0c4867f545";
+import { riscoDeLocal as riscoDe } from "./aparelhos.js?v=0c4867f545";
+import { novoId, idValido, resumo as resumoDisp, textoPendentes, nomeDoAparelho, AVISO_PENDENTE, erroAmigavel as erroDisp, ehRef, chaveSessao, limpaPrekeys, alvosDeEnvio, copiaPropriaValida, lotesDm, faltaMs, textoFalta, AVISO_RECUPERACAO, copiaGrupoValida, lotesGrupo, loteDeOutroAparelho, trabalhosDeEnvio, emLevas } from "./dispositivos.js?v=0c4867f545";
+import { cleanImage, cleanVideo, cleanAudio, somDoVideo, decodificarAudio, trechoPcm, pcm16ParaWav, sealBytes, openBytes } from "./media.js?v=0c4867f545";
+import { gerarSenha, empacotar, abrir as abrirHistorico, separar as separarBackup, MIN_SENHA_ARQUIVO } from "./historico.js?v=0c4867f545";
+import { LADO, CAMINHO_OK, TIPOS_ENTRADA, desenhar, codificar, caminhoNovo } from "./avatar.js?v=0c4867f545";
+import { createKeys, getLocalKeys, encrypt, decrypt, makeBackup, restoreBackup, safetyCode, mesmaChavePublica, fingerprint, deleteLocalKeys } from "./crypto.js?v=0c4867f545";
 
 const avisoDoLinkEmail = (() => { try { return EMAIL.avisoDoLink(location.hash || location.search); } catch { return null; } })(); // (o link de confirmação do e-mail volta ao site com o resultado no endereço)
 let conviteLink = (() => { // link de convite de grupo (#convite=segredo.chave): guardado só nesta aba até a pessoa decidir
@@ -422,7 +423,7 @@ $("mfa-email").onclick = trocarEmail;
 const msgMfa = (t, ok) => { const m = $("mfa-msg"); m.textContent = t; m.className = ok ? "ok" : ""; };
 async function exportarMeuHistorico() {
   msgMfa("");
-  const modo = await choose("Exportar o histórico", "Cria um arquivo com as suas mensagens já lidas, trancado por uma senha só dele. Ele NÃO vai para o servidor. Use no aparelho novo (Importar histórico) e depois apague o arquivo.", [
+  const modo = await choose("Exportar o histórico", "Cria um arquivo com as suas mensagens já lidas e as suas figurinhas, trancado por uma senha só dele. Ele NÃO vai para o servidor. Use no aparelho novo (Importar histórico) e depois apague o arquivo.", [
     { value: "gerar", label: "Gerar uma senha forte (recomendado)", cls: "primary" }, { value: "minha", label: "Escolher minha própria senha", cls: "ghost" }, { value: "cancel", label: "Cancelar", cls: "ghost" }]);
   if (!modo || modo === "cancel") return;
   let senha;
@@ -442,15 +443,29 @@ async function exportarMeuHistorico() {
   }
   msgMfa("Preparando o arquivo…", true);
   try {
-    const itens = await exportarHistorico(me.id);
-    const texto = await empacotar(me.id, itens, senha);
+    const mensagens = await exportarHistorico(me.id); let figs = await exportarFigurinhas(me.id), bytesFigs = figs.reduce((n, x) => n + x.f.b.length, 0);
+    while (figs.length && bytesFigs > 30 * 1048576) { const x = figs.pop(); bytesFigs -= x.f.b.length; } // (arquivo grande demais: as menos usadas ficam de fora)
+    const itens = [...mensagens, ...figs], texto = await empacotar(me.id, itens, senha);
     const url = URL.createObjectURL(new Blob([texto], { type: "application/octet-stream" }));
     const a = el("a"); a.href = url; a.download = `lacre-historico-${new Date().toISOString().slice(0, 10)}.lacre`; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     try { localStorage.setItem(chaveBackup(), String(Date.now())); } catch {}
-    msgMfa(`Arquivo gerado com ${itens.length} mensagens. Guarde-o só onde você controla e apague depois de importar.`, true);
+    msgMfa(`Arquivo gerado com ${mensagens.length} mensagens${figs.length ? ` e ${figs.length} ${figs.length === 1 ? "figurinha" : "figurinhas"}` : ""}. Guarde-o só onde você controla e apague depois de importar.`, true);
   } catch { msgMfa("Não foi possível gerar o arquivo."); }
 }
+async function importarFigurinhasDoBackup(figs) { // confere cada figurinha do arquivo (é imagem de verdade e o código bate com o conteúdo) antes de guardar
+  const validas = []; let invalidas = 0;
+  for (const f of figs) {
+    try {
+      const bytes = unb(f.b), d = detectarFigurinha(bytes); if (!d) { invalidas++; continue; }
+      const id = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
+      if (id !== f.id) { invalidas++; continue; } // (o código da figurinha é o hash do próprio conteúdo: se não bate, o arquivo foi alterado)
+      validas.push({ id: f.id, mime: d.mime || f.mime, w: d.w || f.w, h: d.h || f.h, anim: !!d.animado, t: Number(f.t) || Date.now(), u: Number(f.u) || 0, bytes });
+    } catch { invalidas++; }
+  }
+  const r = validas.length ? await importarFigurinhas(me.id, validas) : { novas: 0, repetidas: 0, cheia: 0 }; if (figs.length) figs_cache_reset(); return { ...r, invalidas };
+}
+const figs_cache_reset = () => { figs = null; };
 async function importarMeuHistorico(arquivo) {
   msgMfa("");
   if (!arquivo) return;
@@ -460,8 +475,8 @@ async function importarMeuHistorico(arquivo) {
   msgMfa("Abrindo o arquivo…", true);
   try {
     const itens = await abrirHistorico(me.id, texto, senha);
-    const r = await importarHistorico(me.id, itens);
-    msgMfa(`Pronto: ${r.novos} mensagens importadas${r.jaExistiam ? ` (${r.jaExistiam} já estavam aqui)` : ""}. Você pode apagar o arquivo.`, true);
+    const { mensagens, figurinhas: figs } = separarBackup(itens), r = await importarHistorico(me.id, mensagens), f = await importarFigurinhasDoBackup(figs);
+    msgMfa(`Pronto: ${r.novos} mensagens importadas${r.jaExistiam ? ` (${r.jaExistiam} já estavam aqui)` : ""}${figs.length ? `; figurinhas: ${f.novas} ${f.novas === 1 ? "voltou" : "voltaram"}${f.repetidas ? `, ${f.repetidas} já estavam aqui` : ""}${f.cheia ? `, ${f.cheia} ficaram de fora (a lista aceita 80)` : ""}${f.invalidas ? `, ${f.invalidas} não passaram na conferência` : ""}` : ""}. Você pode apagar o arquivo.`, true);
     if (active) open(active);
   } catch (e) { msgMfa(e?.message === "formato" ? "Esse arquivo não é um histórico do Lacre." : "Senha errada, arquivo de outra conta ou arquivo alterado. Nada foi importado."); }
 }
@@ -3728,6 +3743,25 @@ async function enviarFigurinha(st) {
     cancelarResposta();
   } catch (e) { throw new Error(sendError(e, peer)); }
 }
+// Recupera figurinhas a partir do histórico deste aparelho: as que foram enviadas (ou também as recebidas) e ainda estão no servidor voltam para a lista
+$("stk-recuperar").onclick = async () => {
+  const r = await choose("Recuperar figurinhas das conversas", "O Lacre procura, no histórico guardado neste aparelho, as figurinhas que você enviou (ou também as que recebeu) e coloca de volta na sua lista, se elas ainda estiverem no servidor. As que foram apagadas para todos não voltam.", [
+    { value: "minhas", label: "Só as que eu enviei", cls: "primary" }, { value: "todas", label: "As que enviei e as que recebi", cls: "ghost" }, { value: "", label: "Cancelar", cls: "ghost" }]);
+  if (!r) return; const msg = $("stk-rec-msg"), mostra = (t) => { msg.hidden = !t; msg.textContent = t || ""; }, botao = $("stk-recuperar"); botao.disabled = true;
+  try {
+    const itens = await exportarHistorico(me.id), vistos = new Set(), lista = [];
+    for (const { e } of itens) { const c = e?.content; if (c?.type !== "media" || c.kind !== "sticker" || typeof c.path !== "string" || vistos.has(c.path)) continue; const minha = !!e.mine || e.from === me.id; if (r === "minhas" && !minha) continue; vistos.add(c.path); lista.push({ c, minha }); }
+    lista.sort((x, y) => y.minha - x.minha);
+    if (!lista.length) { mostra(""); return note("Não achei figurinhas no histórico deste aparelho. Se o histórico se perdeu, importe antes o backup em Segurança → Importar histórico."); }
+    const fig = figurinhas(); let novas = 0, repetidas = 0, falhas = 0, cheia = false;
+    for (let i = 0; i < Math.min(lista.length, 400); i++) {
+      mostra(`Procurando… ${i + 1} de ${Math.min(lista.length, 400)}`);
+      try { const s = await fig.salvarRecebida(await bytesDaMidia(lista[i].c)); if (s === "ok") novas++; else if (s === "repetida") repetidas++; else if (s === "cheia") { cheia = true; break; } else falhas++; } catch { falhas++; }
+    }
+    mostra(""); await fig.abrir();
+    note(`${novas ? `${novas} ${novas === 1 ? "figurinha voltou" : "figurinhas voltaram"} para a sua lista.` : "Nenhuma figurinha nova voltou."}${repetidas ? ` ${repetidas} já estavam na lista.` : ""}${falhas ? ` ${falhas} não deu para baixar (provavelmente apagadas do servidor).` : ""}${cheia ? " A lista ficou cheia (80)." : ""}`);
+  } catch (e) { mostra(""); note("Não foi possível recuperar agora. Verifique a conexão e tente de novo."); } finally { botao.disabled = false; }
+};
 $("sticker").onclick = () => { bandeja(false); if (active) figurinhas().abrir(); };
 
 async function uploadSealed(bytes, path) {

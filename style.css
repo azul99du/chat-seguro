@@ -1090,3 +1090,5 @@ small.ped,.sub .ped{color:var(--seal);font-weight:700}
 .transc-resumo-tit{margin:0 0 6px;font:500 .72rem var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--seal-dk)}
 .transc-topicos{margin:0;padding:0 0 0 18px;display:grid;gap:4px}.transc-resumo-nota{margin:6px 0 0;font-size:.78rem;color:var(--mut)}
 .transc-cancelar{color:var(--seal-dk)}
+
+.stk-rec{width:100%;margin-top:6px}#stk-rec-msg{margin:6px 0 0;font-size:.82rem}

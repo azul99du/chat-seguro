@@ -132,6 +132,17 @@ export async function putSticker(uid, st) { // st: { id, mime, w, h, anim, t, u,
   const { bytes, ...resto } = st, rec = await seal(uid, { ...resto, b: b64(bytes) });
   const t = await tx(["stickers"], "readwrite"); t.objectStore("stickers").put(rec, stKey(uid, st.id)); await done(t);
 }
+// Para o backup do histórico: as figurinhas também vão no arquivo (cada uma com os bytes em base64) e voltam sem repetir nem passar do limite da biblioteca.
+export async function exportarFigurinhas(uid) { return (await listStickers(uid)).map(({ bytes, ...r }) => ({ f: { id: r.id, mime: r.mime, w: r.w, h: r.h, anim: !!r.anim, t: r.t, u: r.u || 0, b: b64(bytes) } })); }
+export async function importarFigurinhas(uid, lista, max = 80) { // lista: [{ id, mime, w, h, anim, t, u, bytes }] já conferidas; só acrescenta o que não existe e até "max" na biblioteca
+  const t = await tx(["stickers"], "readwrite"), s = t.objectStore("stickers"), rng = range(uid + "|"), existentes = new Set((await req(s.getAllKeys(rng))).map((k) => String(k).split("|")[1]));
+  let novas = 0, repetidas = 0, cheia = 0;
+  for (const st of lista) {
+    if (existentes.has(st.id)) { repetidas++; continue; } if (existentes.size >= max) { cheia++; continue; }
+    const { bytes, ...resto } = st; s.put(await seal(uid, { ...resto, b: b64(bytes) }), stKey(uid, st.id)); existentes.add(st.id); novas++;
+  }
+  await done(t); return { novas, repetidas, cheia };
+}
 export async function delSticker(uid, id) { const t = await tx(["stickers"], "readwrite"); t.objectStore("stickers").delete(stKey(uid, id)); await done(t); }
 
 // ---------- Cache de arquivos baixados (áudio, foto, figurinha) ----------

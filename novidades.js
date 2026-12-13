@@ -5,6 +5,9 @@ export const TEMAS = [["selos", "Selos"], ["mensagens", "Mensagens"], ["grupos",
 const NOME_TEMA = new Map(TEMAS);
 export const temaNome = (t) => NOME_TEMA.get(t) || null;
 export const NOVIDADES = [
+  { id: "2026-12-13-2", data: "2026-12-13", itens: [
+    { tema: "mensagens", icone: "🎟️", titulo: "Figurinhas no backup e recuperação", texto: "O backup do histórico (Segurança → Exportar histórico) agora leva também as suas figurinhas, e Importar histórico as devolve (sem repetir). Na gaveta de figurinhas, o novo botão \"Recuperar figurinhas das conversas\" procura no histórico as figurinhas que você enviou (ou também as que recebeu) e as coloca de volta na sua lista, desde que ainda estejam no servidor." },
+  ] },
   { id: "2026-12-13-1", data: "2026-12-13", itens: [
     { tema: "seguranca", icone: "🛡️", titulo: "Proteção do histórico neste aparelho", texto: "O histórico das conversas fica só no aparelho (cifrado). Se o navegador apagar os dados do Lacre, ele se perde. Agora o Lacre pede ao navegador para proteger esses dados, e Armazenamento mostra se a proteção está ligada (ela costuma ser aceita quando o Lacre está na tela inicial ou com as notificações ligadas). Armazenamento também mostra quando foi o último backup do histórico, e o Lacre lembra de fazer um se você tem muita conversa e nunca fez. Quando um aparelho novo entra na conta sem o histórico, aparece um aviso explicando como trazê-lo (Exportar e Importar histórico em Segurança)." },
   ] },

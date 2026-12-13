@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=e0bf2ea60e">
+  <link rel="stylesheet" href="style.css?v=0c4867f545">
 </head>
 <body>
 
@@ -247,6 +247,8 @@
     <div class="stk-head"><h2>Figurinhas</h2><small id="stk-count" class="muted"></small><button type="button" id="stk-close" class="ghost icon" aria-label="Fechar">×</button></div>
     <button type="button" id="stk-new" class="primary stk-new">+ Criar ou importar figurinhas</button>
     <input type="file" id="stk-file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+    <button type="button" id="stk-recuperar" class="ghost stk-rec">Recuperar figurinhas das conversas</button>
+    <p id="stk-rec-msg" class="muted" role="status" hidden></p>
     <section id="stk-recent-sec" hidden>
       <div class="stk-sec"><h3>Recentes</h3><button type="button" id="stk-more" class="link" hidden>Ver mais</button></div>
       <div id="stk-recent" class="stk-grid"></div>
@@ -790,6 +792,6 @@
 
   <dialog id="note"><form method="dialog"><p id="note-text"></p><div class="dialog-actions"><button class="primary" value="ok">Entendi</button></div></form></dialog>
 
-  <script src="guarda.js?v=e0bf2ea60e"></script>
+  <script src="guarda.js?v=0c4867f545"></script>
 </body>
 </html>
