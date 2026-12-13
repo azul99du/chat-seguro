@@ -3058,3 +3058,19 @@ begin
 end $$;
 revoke all on function public.convite_recusar(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.convite_recusar(uuid, uuid) to authenticated;
+
+-- ============================================================
+-- Lista de contatos completa
+-- Antes o app montava a lista olhando só as últimas 200 mensagens: numa conversa muito cheia com uma pessoa, os outros contatos sumiam da tela.
+-- Esta função devolve TODAS as pessoas com quem a conta já teve conversa a dois (grupos ficam de fora; toques automáticos, avisar = false, também).
+-- Roda como quem chama (security invoker): vale a mesma proteção por linha das mensagens, então só aparecem conversas da própria conta.
+-- ============================================================
+create or replace function public.meus_contatos() returns table (contato uuid, ultima timestamptz)
+language sql stable security invoker set search_path = public as $$
+  select case when m.sender_id = (select auth.uid()) then m.recipient_id else m.sender_id end as contato, max(m.created_at) as ultima
+  from public.messages m
+  where m.grupo_id is null and m.avisar and m.sender_id <> m.recipient_id and (m.sender_id = (select auth.uid()) or m.recipient_id = (select auth.uid()))
+  group by 1
+$$;
+revoke all on function public.meus_contatos() from public, anon, authenticated;
+grant execute on function public.meus_contatos() to authenticated;

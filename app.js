@@ -1,45 +1,45 @@
 import { createClient } from "./vendor/supabase.js";
 import qrcode from "./vendor/qrcode.js";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=02795d580f";
-import { initiate, accept, canSend, encrypt as ratchetEncrypt, decrypt as ratchetDecrypt, validHeader, genDH, randomHex, bytes as toBytes, text as toText } from "./ratchet.js?v=02795d580f";
-import { montarFigurinhas } from "./figurinhas.js?v=02795d580f";
-import { getBlob, hasBlob, putBlob, delBlob } from "./store.js?v=02795d580f";
-import { recentesDoHistorico, ultimosDoHistorico, historicoComId, todoHistorico, acharNoHistorico, metaGet, metaPut, usoLocal, limparBlobs, BLOB_MAX, blobsUsados, exportarHistorico, importarHistorico, exportarFigurinhas, importarFigurinhas, commit, getSession, getActive, listSessions, getHistory, getSpks, addSpk, removeSpk, pruneSpks, wipeLocal, withLock } from "./store.js?v=02795d580f";
-import { citacao, citacaoGrupo, limpaCitacao, exibir, rotulo } from "./reply.js?v=02795d580f";
-import { comprimirVideo, suportaCompressao } from "./video.js?v=02795d580f";
-import { acharVideoLink } from "./videolink.js?v=02795d580f";
-import { rotuloHora, dataCompleta, rotuloNovas, textoNovas, contaOnline } from "./lista.js?v=02795d580f";
-import { resumoVistos, arcosDoAnel, textoVistos, textoLongoVistos, somarLinha, juntarLeituras, reciboDm, juntarRecibo, Escuta } from "./visto.js?v=02795d580f";
-import { lerSnapshot, textoDoSnapshot, SNAP_MAX } from "./snapshot.js?v=02795d580f";
-import { DIAS_TROCA, limpaUsuario, dataLiberada } from "./usuario.js?v=02795d580f";
-import { PALETA, estilosDaCor, primeiraLivre, corMaisDiferente, nomeDaCor } from "./cores.js?v=02795d580f";
-import { cargoDe, podeRemover, podeDarCargo, diferencaCargos, limpaFoto, cifrarFoto, abrirFoto as abrirFotoCifrada, partirTexto, mencionados, tokenMencao, sugerirMembros, MAX_MEMBROS, MAX_NOME, ehMid, limpaNome, novaChave, cifrarNome, abrirNome, embrulho, abrirEmbrulho, conteudoBate, lotes, montarGrupos, diferencaMembros, textoAviso, resumoMembros, contagem, corDoAutor } from "./grupo.js?v=02795d580f";
-import { porDia, publicavel, mesclar, resumir, sequencia, textoSequencia, tempoTexto, somarTela, noGrupoHa, ranking, totalDe, primeiroDia, diaLocal } from "./estatisticas.js?v=02795d580f";
-import { urlBusca, limpaBusca, janelaDoTrecho, limpaMusica, textoMusica, mmssCurto, combinar, destaque, PAGINA_RESULTADOS, MAX_BUSCA, termosAmpliados, termoTrilha, albumOficial, barrasDeOnda, PADRAO_TRECHO_S, MAX_TRECHO_S, MIN_TRECHO_S } from "./musica.js?v=02795d580f";
-import { NOVIDADES, limpaVisto, maisNovaId, novosDesde, dataCurta, temasPresentes, filtrar, agruparPorTema } from "./novidades.js?v=02795d580f";
-import { MAX_SUGESTAO, MAX_POR_DIA, POR_PAGINA, limpaSugestao, restantesHoje, dataCarimbo, corDaNota, limpaSugestoes, erroSugestao } from "./sugestoes.js?v=02795d580f";
-import { MODELOS, IDS_MODELOS, MODELO_PADRAO, MAX_TRANSCRICAO_S, limpaModelo, mbDoModelo, bytesDoModelo, estimativa, paraMono, limpaTranscricao } from "./transcricao.js?v=02795d580f";
-import { modeloBaixado, apagarModelo } from "./transcricao-arquivos.js?v=02795d580f";
-import * as PLM from "./playlist.js?v=02795d580f";
-import * as FILA from "./fila.js?v=02795d580f";
-import * as DIG from "./digitando.js?v=02795d580f";
-import * as POP from "./pop.js?v=02795d580f";
-import * as BUSCA from "./busca.js?v=02795d580f";
-import * as EMAIL from "./email.js?v=02795d580f";
-import * as CONV from "./convite.js?v=02795d580f";
-import * as RS from "./resumo.js?v=02795d580f";
-import * as DL from "./dados-locais.js?v=02795d580f";
-import { detectar as detectarFigurinha } from "./sticker.js?v=02795d580f";
-import { modeloResumoBaixado, baixarModeloResumo, apagarModeloResumo } from "./resumo-arquivos.js?v=02795d580f";
-import { criarMotor, sondarYoutube } from "./playlist-motor.js?v=02795d580f";
-import { ITENS, INFO, TITULOS_LOJA, tituloTexto, estadoDaLoja, silenciadoAte, emDestaque, avisosNovos, erroLoja, eSilenciado, horaFim, atrasoSusto, limpaPendentes, limpaArquivoSusto, MAX_JUMPSCARES, limpaEfeitos, efeitoAtivoDe, mensagemRecente, limpaFundos, fundoEfetivo } from "./loja.js?v=02795d580f";
-import { ACOES, LOJA, TITULOS, mediaDaLoja, coletaLigada, precoDaLoja, precoEfeito, precoFundo, precoPlaylist, PASSOS_MAX, minutosDoEfeito, regrasVazias, limpaRegras, igualRegras, marcoNovo, ajustaCampo, faixa, frase, fraseTexto, frasesLigadas, previa, textoSelos, saldoLimpo, erroRegras } from "./selos.js?v=02795d580f";
-import { riscoDeLocal as riscoDe } from "./aparelhos.js?v=02795d580f";
-import { novoId, idValido, resumo as resumoDisp, textoPendentes, nomeDoAparelho, AVISO_PENDENTE, erroAmigavel as erroDisp, ehRef, chaveSessao, limpaPrekeys, alvosDeEnvio, copiaPropriaValida, lotesDm, faltaMs, textoFalta, AVISO_RECUPERACAO, copiaGrupoValida, lotesGrupo, loteDeOutroAparelho, trabalhosDeEnvio, emLevas } from "./dispositivos.js?v=02795d580f";
-import { cleanImage, cleanVideo, cleanAudio, somDoVideo, decodificarAudio, trechoPcm, pcm16ParaWav, sealBytes, openBytes } from "./media.js?v=02795d580f";
-import { gerarSenha, empacotar, abrir as abrirHistorico, separar as separarBackup, MIN_SENHA_ARQUIVO } from "./historico.js?v=02795d580f";
-import { LADO, CAMINHO_OK, TIPOS_ENTRADA, desenhar, codificar, caminhoNovo } from "./avatar.js?v=02795d580f";
-import { createKeys, getLocalKeys, encrypt, decrypt, makeBackup, restoreBackup, safetyCode, mesmaChavePublica, fingerprint, deleteLocalKeys } from "./crypto.js?v=02795d580f";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=4e617a26cb";
+import { initiate, accept, canSend, encrypt as ratchetEncrypt, decrypt as ratchetDecrypt, validHeader, genDH, randomHex, bytes as toBytes, text as toText } from "./ratchet.js?v=4e617a26cb";
+import { montarFigurinhas } from "./figurinhas.js?v=4e617a26cb";
+import { getBlob, hasBlob, putBlob, delBlob } from "./store.js?v=4e617a26cb";
+import { recentesDoHistorico, ultimosDoHistorico, historicoComId, todoHistorico, acharNoHistorico, metaGet, metaPut, usoLocal, limparBlobs, BLOB_MAX, blobsUsados, exportarHistorico, importarHistorico, exportarFigurinhas, importarFigurinhas, commit, getSession, getActive, listSessions, getHistory, getSpks, addSpk, removeSpk, pruneSpks, wipeLocal, withLock } from "./store.js?v=4e617a26cb";
+import { citacao, citacaoGrupo, limpaCitacao, exibir, rotulo } from "./reply.js?v=4e617a26cb";
+import { comprimirVideo, suportaCompressao } from "./video.js?v=4e617a26cb";
+import { acharVideoLink } from "./videolink.js?v=4e617a26cb";
+import { rotuloHora, dataCompleta, rotuloNovas, textoNovas, contaOnline } from "./lista.js?v=4e617a26cb";
+import { resumoVistos, arcosDoAnel, textoVistos, textoLongoVistos, somarLinha, juntarLeituras, reciboDm, juntarRecibo, Escuta } from "./visto.js?v=4e617a26cb";
+import { lerSnapshot, textoDoSnapshot, SNAP_MAX } from "./snapshot.js?v=4e617a26cb";
+import { DIAS_TROCA, limpaUsuario, dataLiberada } from "./usuario.js?v=4e617a26cb";
+import { PALETA, estilosDaCor, primeiraLivre, corMaisDiferente, nomeDaCor } from "./cores.js?v=4e617a26cb";
+import { cargoDe, podeRemover, podeDarCargo, diferencaCargos, limpaFoto, cifrarFoto, abrirFoto as abrirFotoCifrada, partirTexto, mencionados, tokenMencao, sugerirMembros, MAX_MEMBROS, MAX_NOME, ehMid, limpaNome, novaChave, cifrarNome, abrirNome, embrulho, abrirEmbrulho, conteudoBate, lotes, montarGrupos, diferencaMembros, textoAviso, resumoMembros, contagem, corDoAutor } from "./grupo.js?v=4e617a26cb";
+import { porDia, publicavel, mesclar, resumir, sequencia, textoSequencia, tempoTexto, somarTela, noGrupoHa, ranking, totalDe, primeiroDia, diaLocal } from "./estatisticas.js?v=4e617a26cb";
+import { urlBusca, limpaBusca, janelaDoTrecho, limpaMusica, textoMusica, mmssCurto, combinar, destaque, PAGINA_RESULTADOS, MAX_BUSCA, termosAmpliados, termoTrilha, albumOficial, barrasDeOnda, PADRAO_TRECHO_S, MAX_TRECHO_S, MIN_TRECHO_S } from "./musica.js?v=4e617a26cb";
+import { NOVIDADES, limpaVisto, maisNovaId, novosDesde, dataCurta, temasPresentes, filtrar, agruparPorTema } from "./novidades.js?v=4e617a26cb";
+import { MAX_SUGESTAO, MAX_POR_DIA, POR_PAGINA, limpaSugestao, restantesHoje, dataCarimbo, corDaNota, limpaSugestoes, erroSugestao } from "./sugestoes.js?v=4e617a26cb";
+import { MODELOS, IDS_MODELOS, MODELO_PADRAO, MAX_TRANSCRICAO_S, limpaModelo, mbDoModelo, bytesDoModelo, estimativa, paraMono, limpaTranscricao } from "./transcricao.js?v=4e617a26cb";
+import { modeloBaixado, apagarModelo } from "./transcricao-arquivos.js?v=4e617a26cb";
+import * as PLM from "./playlist.js?v=4e617a26cb";
+import * as FILA from "./fila.js?v=4e617a26cb";
+import * as DIG from "./digitando.js?v=4e617a26cb";
+import * as POP from "./pop.js?v=4e617a26cb";
+import * as BUSCA from "./busca.js?v=4e617a26cb";
+import * as EMAIL from "./email.js?v=4e617a26cb";
+import * as CONV from "./convite.js?v=4e617a26cb";
+import * as RS from "./resumo.js?v=4e617a26cb";
+import * as DL from "./dados-locais.js?v=4e617a26cb";
+import { detectar as detectarFigurinha } from "./sticker.js?v=4e617a26cb";
+import { modeloResumoBaixado, baixarModeloResumo, apagarModeloResumo } from "./resumo-arquivos.js?v=4e617a26cb";
+import { criarMotor, sondarYoutube } from "./playlist-motor.js?v=4e617a26cb";
+import { ITENS, INFO, TITULOS_LOJA, tituloTexto, estadoDaLoja, silenciadoAte, emDestaque, avisosNovos, erroLoja, eSilenciado, horaFim, atrasoSusto, limpaPendentes, limpaArquivoSusto, MAX_JUMPSCARES, limpaEfeitos, efeitoAtivoDe, mensagemRecente, limpaFundos, fundoEfetivo } from "./loja.js?v=4e617a26cb";
+import { ACOES, LOJA, TITULOS, mediaDaLoja, coletaLigada, precoDaLoja, precoEfeito, precoFundo, precoPlaylist, PASSOS_MAX, minutosDoEfeito, regrasVazias, limpaRegras, igualRegras, marcoNovo, ajustaCampo, faixa, frase, fraseTexto, frasesLigadas, previa, textoSelos, saldoLimpo, erroRegras } from "./selos.js?v=4e617a26cb";
+import { riscoDeLocal as riscoDe } from "./aparelhos.js?v=4e617a26cb";
+import { novoId, idValido, resumo as resumoDisp, textoPendentes, nomeDoAparelho, AVISO_PENDENTE, erroAmigavel as erroDisp, ehRef, chaveSessao, limpaPrekeys, alvosDeEnvio, copiaPropriaValida, lotesDm, faltaMs, textoFalta, AVISO_RECUPERACAO, copiaGrupoValida, lotesGrupo, loteDeOutroAparelho, trabalhosDeEnvio, emLevas } from "./dispositivos.js?v=4e617a26cb";
+import { cleanImage, cleanVideo, cleanAudio, somDoVideo, decodificarAudio, trechoPcm, pcm16ParaWav, sealBytes, openBytes } from "./media.js?v=4e617a26cb";
+import { gerarSenha, empacotar, abrir as abrirHistorico, separar as separarBackup, MIN_SENHA_ARQUIVO } from "./historico.js?v=4e617a26cb";
+import { LADO, CAMINHO_OK, TIPOS_ENTRADA, desenhar, codificar, caminhoNovo } from "./avatar.js?v=4e617a26cb";
+import { createKeys, getLocalKeys, encrypt, decrypt, makeBackup, restoreBackup, safetyCode, mesmaChavePublica, fingerprint, deleteLocalKeys } from "./crypto.js?v=4e617a26cb";
 
 const avisoDoLinkEmail = (() => { try { return EMAIL.avisoDoLink(location.hash || location.search); } catch { return null; } })(); // (o link de confirmação do e-mail volta ao site com o resultado no endereço)
 let conviteLink = (() => { // link de convite de grupo (#convite=segredo.chave): guardado só nesta aba até a pessoa decidir
@@ -794,8 +794,9 @@ async function avisoAparelhoNovo() { // true se mostrou o aviso
   const chave = `lacre:aviso-aparelho-novo:${me.id}:${id}`; let jaAvisado = false; try { jaAvisado = localStorage.getItem(chave) === "1"; } catch {}
   const u = await usoLocal(me.id).catch(() => null); if (!u || !DL.deveAvisarAparelhoNovo({ mensagensLocais: u.mensagens, lista: dispResumo.lista, jaAvisado })) return false;
   try { localStorage.setItem(chave, "1"); } catch {}
-  const r = await choose("Este aparelho não tem o histórico antigo", DL.TEXTO_APARELHO_NOVO, [{ value: "ir", label: "Abrir Segurança", cls: "primary" }, { value: "", label: "Entendi", cls: "ghost" }]); if (r === "ir") await abrirSeguranca(); return true;
+  $("aviso-novo").hidden = false; return true; // uma faixa no alto (não trava a tela como uma janela): tocar nela explica e leva à Segurança
 }
+$("aviso-novo").onclick = async () => { $("aviso-novo").hidden = true; const r = await choose("Este aparelho não tem o histórico antigo", DL.TEXTO_APARELHO_NOVO, [{ value: "ir", label: "Abrir Segurança", cls: "primary" }, { value: "", label: "Entendi", cls: "ghost" }]); if (r === "ir") await abrirSeguranca(); };
 async function lembrarBackup() {
   if (!me || !nadaAbertoPorCima()) return; const u = await usoLocal(me.id).catch(() => null); if (!u || !DL.deveLembrarBackup({ mensagens: u.mensagens, ultimoBackupMs: lerNum(chaveBackup()), ultimoLembreteMs: lerNum(chaveLembrete()) })) return;
   try { localStorage.setItem(chaveLembrete(), String(Date.now())); } catch {}
@@ -1117,8 +1118,10 @@ async function loadContacts() {
     sb.from("messages").select("sender_id,recipient_id,created_at").is("grupo_id", null).eq("avisar", true).order("created_at", { ascending: false }).limit(200), // (avisar=false são toques automáticos, não conversa)
     sb.from("messages").select("grupo_id,created_at").not("grupo_id", "is", null).order("id", { ascending: false }).limit(200)]); // (as minhas e as dos outros)
   for (const m of data || []) { if (m.sender_id === m.recipient_id) continue; const c = m.sender_id === me.id ? m.recipient_id : m.sender_id; tocaAtiv(c, m.created_at); ultimaDoServidor(c, m.created_at); }
+  const { data: todos, error: erroTodos } = await sb.rpc("meus_contatos"); // TODAS as conversas a dois (as 200 mensagens acima só mostram quem falou por último: numa conversa muito cheia os outros sumiam)
+  const contatosDoServidor = erroTodos ? [] : (todos || []); for (const r of contatosDoServidor) { tocaAtiv(r.contato, r.ultima); ultimaDoServidor(r.contato, r.ultima); }
   for (const m of doGrupo || []) { tocaAtiv(m.grupo_id, m.created_at); ultimaDoServidor(m.grupo_id, m.created_at); }
-  const ids = [...new Set((data || []).flatMap((m) => [m.sender_id, m.recipient_id]))].filter((i) => i !== me.id);
+  const ids = [...new Set([...(data || []).flatMap((m) => [m.sender_id, m.recipient_id]), ...contatosDoServidor.map((r) => r.contato)])].filter((i) => i !== me.id);
   if (ids.length) {
     const { data: ps } = await sb.from("profiles").select("id,username,public_key,avatar").in("id", ids);
     const vistos = lerLS("nomes") || {}; // nomes que cada contato tinha da última vez: se mudou, aparece o aviso "@antigo agora é @novo"

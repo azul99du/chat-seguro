@@ -329,3 +329,14 @@ describe("aparelhos da conta (supabase/schema.sql)", () => {
     assert.match(f("valida_aparelho_prekey"), /dispositivo_atual\(\)\)\.id is distinct from new\.aparelho/); assert.match(sql, /create trigger valida_aparelho_prekey before insert on public\.prekeys/);
   });
 });
+
+describe("lista de contatos completa (supabase/schema.sql)", () => {
+  const sql = ler("supabase/schema.sql"), fn = sql.slice(sql.indexOf("create or replace function public.meus_contatos()"));
+  test("meus_contatos roda como quem chama, só conversas a dois e só para quem entrou", () => {
+    assert.match(fn, /security invoker/); assert.match(fn, /m\.grupo_id is null/); assert.match(fn, /m\.avisar/);
+    assert.match(fn, /revoke all on function public\.meus_contatos\(\) from public, anon, authenticated/); assert.match(fn, /grant execute on function public\.meus_contatos\(\) to authenticated/);
+  });
+  test("o app usa a lista completa e ainda funciona se a função não existir", () => {
+    const app = ler("app.js"); assert.match(app, /sb\.rpc\("meus_contatos"\)/); assert.match(app, /erroTodos \? \[\]/);
+  });
+});
