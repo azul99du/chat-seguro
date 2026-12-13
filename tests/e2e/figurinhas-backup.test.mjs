@@ -60,7 +60,11 @@ t("arquivo de backup alterado ou com senha errada não importa nada", async () =
   await A.waitForFunction(() => /Nada foi importado|não é um histórico/.test(document.querySelector("#mfa-msg").textContent), null, { timeout: 30000 }); assert.equal((await biblioteca(A)).length, 0);
 });
 t("Recuperar figurinhas das conversas: a que eu enviei volta do histórico e do servidor", async () => {
-  await A.keyboard.press("Escape"); await A.waitForSelector("#mfa:not([open])", { state: "attached" }); assert.equal((await biblioteca(A)).length, 0); await abrirFig(A); // (a lista da gaveta pode estar velha: o teste apagou direto no banco local, por trás do app)
+  await A.keyboard.press("Escape"); await A.waitForSelector("#mfa:not([open])", { state: "attached" }); assert.equal((await biblioteca(A)).length, 0);
+  await A.reload(); // o teste apagou direto no banco local, por trás do app: recarregar zera a lista que o app guarda na memória (como num aparelho que perdeu tudo)
+  const aberto = await Promise.race([A.waitForSelector("#ask[open]", { timeout: 40000 }).then(() => "ask"), A.waitForSelector("#chat:not([hidden]):not(.preparando)", { timeout: 40000 }).then(() => "chat")]);
+  if (aberto === "ask") { await A.fill("#ask-input", FRASE); await A.click("#ask button[value=ok]"); await A.waitForSelector("#chat:not([hidden]):not(.preparando)", { timeout: 30000 }); }
+  await abrirFig(A); assert.equal(await qtd(A), 0);
   await A.click("#stk-recuperar"); await A.waitForSelector("#choice[open]"); assert.match(await A.locator("#choice").innerText(), /Só as que eu enviei/); await A.click('#choice button[value="minhas"]');
   await A.waitForSelector("#note[open]", { timeout: 60000 }); assert.match(await A.locator("#note-text").innerText(), /1 figurinha voltou/); await A.click("#note button");
   await A.waitForFunction(() => document.querySelectorAll("#stk-mine .stk-item").length === 1, null, { timeout: 15000 }); assert.equal((await biblioteca(A)).length, 1);
