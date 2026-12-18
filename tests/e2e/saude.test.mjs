@@ -9,7 +9,7 @@ let skip = configurado ? false : motivoSemConfig, browser, srv, A, B, nomeB; con
 const t = (nome, fn) => test(nome, { timeout: 180000 }, async (c) => (skip ? c.skip(skip) : fn(c)));
 const pronto = "#chat:not([hidden]):not(.preparando)";
 async function cadastrar(page, usuario) { await page.goto(srv.url); await page.click("#tab-signup"); await page.fill("#username", usuario); await page.fill("#email", novoEmail()); await page.fill("#password", SENHA); await page.click("#auth-submit"); await page.waitForSelector("#ask[open]", { timeout: 30000 }); await page.fill("#ask-input", FRASE); await page.click("#ask button[value=ok]"); await page.waitForSelector(pronto, { timeout: 30000 }); }
-const linha = (id) => A.locator(`#saude-lista .saude-linha:has([data-acao="${id}"])`);
+const ORDEM = ["backup", "protecao", "2fa", "frase", "aparelhos"], linha = (id) => A.locator("#saude-lista .saude-linha").nth(ORDEM.indexOf(id)); // (a linha existe mesmo sem botão: item em ordem não tem ação)
 const abrir = async () => { await menuConta(A, "#saude-btn"); await A.waitForSelector("#saude[open]"); await A.waitForFunction(() => document.querySelector("#saude-num").textContent !== "…", null, { timeout: 20000 }); };
 const fechar = async () => { await A.keyboard.press("Escape"); await A.waitForSelector("#saude:not([open])", { state: "attached" }); };
 before(async () => {
