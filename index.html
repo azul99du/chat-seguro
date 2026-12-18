@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4e617a26cb">
+  <link rel="stylesheet" href="style.css?v=60ecf17bac">
 </head>
 <body>
 
@@ -113,6 +113,9 @@
         </button>
         <button id="pl-menu" class="mi" type="button" role="menuitem" aria-label="Playlists: criar e editar suas playlists">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h6"/><path d="M19 7v8"/><circle cx="17" cy="16" r="2.4"/></svg>Playlists
+        </button>
+        <button id="saude-btn" class="mi" type="button" role="menuitem" aria-label="Saúde da conta: backup, proteção dos dados e segurança num lugar só">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 21.5l7.1-7.1 1.7-1.7a5 5 0 0 0 0-7.1z"/></svg><span class="tx2">Saúde da conta<small id="saude-aviso" class="aviso" hidden></small></span>
         </button>
         <button id="sec-btn" class="mi" type="button" role="menuitem" aria-label="Segurança da conta (verificação em dois passos)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="tx2">Segurança da conta<small id="sec-aviso" class="aviso" hidden>● ative a verificação em 2 passos</small><small id="sec-aviso-ap" class="aviso" hidden>● aparelho novo para conferir</small></span>
@@ -642,6 +645,19 @@
     </form>
   </dialog>
 
+  <dialog id="saude" class="pagina">
+    <form method="dialog">
+      <header class="pg-bar"><button value="cancel" class="pg-volta" aria-label="Voltar" formnovalidate><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button><h2>Saúde da conta</h2></header>
+      <div class="pg-corpo">
+        <section class="saude-topo" aria-live="polite">
+          <div id="saude-anel" class="saude-anel" role="img" aria-label="Carregando"><i id="saude-num">…</i></div>
+          <p id="saude-frase">Conferindo…</p>
+        </section>
+        <div id="saude-lista" class="saude-lista"></div>
+        <p class="saude-rodape">Conferido agora, neste aparelho. Ninguém além de você vê isso.</p>
+      </div>
+    </form>
+  </dialog>
   <dialog id="armaz" class="pagina">
     <form method="dialog">
       <header class="pg-bar"><button value="cancel" class="pg-volta" aria-label="Voltar" formnovalidate><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button><h2>Armazenamento</h2></header>
@@ -793,6 +809,6 @@
 
   <dialog id="note"><form method="dialog"><p id="note-text"></p><div class="dialog-actions"><button class="primary" value="ok">Entendi</button></div></form></dialog>
 
-  <script src="guarda.js?v=4e617a26cb"></script>
+  <script src="guarda.js?v=60ecf17bac"></script>
 </body>
 </html>

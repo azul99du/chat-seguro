@@ -5,6 +5,9 @@ export const TEMAS = [["selos", "Selos"], ["mensagens", "Mensagens"], ["grupos",
 const NOME_TEMA = new Map(TEMAS);
 export const temaNome = (t) => NOME_TEMA.get(t) || null;
 export const NOVIDADES = [
+  { id: "2026-12-18-1", data: "2026-12-18", itens: [
+    { tema: "seguranca", icone: "💚", titulo: "Saúde da conta", texto: "Uma tela só mostra o que protege a sua conta: backup do histórico, proteção dos dados deste aparelho, verificação em dois passos, frase-senha e aparelhos conectados. Um anel mostra quantos estão em ordem (por exemplo 4/5) e cada pendência tem o seu botão. Abra pelo menu da sua foto → Saúde da conta; o menu avisa quando falta algo. A conferência é feita neste aparelho.", },
+  ] },
   { id: "2026-12-13-2", data: "2026-12-13", itens: [
     { tema: "mensagens", icone: "🎟️", titulo: "Figurinhas no backup e recuperação", texto: "O backup do histórico (Segurança → Exportar histórico) agora leva também as suas figurinhas, e Importar histórico as devolve (sem repetir). Na gaveta de figurinhas, o novo botão \"Recuperar figurinhas das conversas\" procura no histórico as figurinhas que você enviou (ou também as que recebeu) e as coloca de volta na sua lista, desde que ainda estejam no servidor." },
   ] },

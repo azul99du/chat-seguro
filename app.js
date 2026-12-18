@@ -1,45 +1,46 @@
 import { createClient } from "./vendor/supabase.js";
 import qrcode from "./vendor/qrcode.js";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=4e617a26cb";
-import { initiate, accept, canSend, encrypt as ratchetEncrypt, decrypt as ratchetDecrypt, validHeader, genDH, randomHex, bytes as toBytes, text as toText } from "./ratchet.js?v=4e617a26cb";
-import { montarFigurinhas } from "./figurinhas.js?v=4e617a26cb";
-import { getBlob, hasBlob, putBlob, delBlob } from "./store.js?v=4e617a26cb";
-import { recentesDoHistorico, ultimosDoHistorico, historicoComId, todoHistorico, acharNoHistorico, metaGet, metaPut, usoLocal, limparBlobs, BLOB_MAX, blobsUsados, exportarHistorico, importarHistorico, exportarFigurinhas, importarFigurinhas, commit, getSession, getActive, listSessions, getHistory, getSpks, addSpk, removeSpk, pruneSpks, wipeLocal, withLock } from "./store.js?v=4e617a26cb";
-import { citacao, citacaoGrupo, limpaCitacao, exibir, rotulo } from "./reply.js?v=4e617a26cb";
-import { comprimirVideo, suportaCompressao } from "./video.js?v=4e617a26cb";
-import { acharVideoLink } from "./videolink.js?v=4e617a26cb";
-import { rotuloHora, dataCompleta, rotuloNovas, textoNovas, contaOnline } from "./lista.js?v=4e617a26cb";
-import { resumoVistos, arcosDoAnel, textoVistos, textoLongoVistos, somarLinha, juntarLeituras, reciboDm, juntarRecibo, Escuta } from "./visto.js?v=4e617a26cb";
-import { lerSnapshot, textoDoSnapshot, SNAP_MAX } from "./snapshot.js?v=4e617a26cb";
-import { DIAS_TROCA, limpaUsuario, dataLiberada } from "./usuario.js?v=4e617a26cb";
-import { PALETA, estilosDaCor, primeiraLivre, corMaisDiferente, nomeDaCor } from "./cores.js?v=4e617a26cb";
-import { cargoDe, podeRemover, podeDarCargo, diferencaCargos, limpaFoto, cifrarFoto, abrirFoto as abrirFotoCifrada, partirTexto, mencionados, tokenMencao, sugerirMembros, MAX_MEMBROS, MAX_NOME, ehMid, limpaNome, novaChave, cifrarNome, abrirNome, embrulho, abrirEmbrulho, conteudoBate, lotes, montarGrupos, diferencaMembros, textoAviso, resumoMembros, contagem, corDoAutor } from "./grupo.js?v=4e617a26cb";
-import { porDia, publicavel, mesclar, resumir, sequencia, textoSequencia, tempoTexto, somarTela, noGrupoHa, ranking, totalDe, primeiroDia, diaLocal } from "./estatisticas.js?v=4e617a26cb";
-import { urlBusca, limpaBusca, janelaDoTrecho, limpaMusica, textoMusica, mmssCurto, combinar, destaque, PAGINA_RESULTADOS, MAX_BUSCA, termosAmpliados, termoTrilha, albumOficial, barrasDeOnda, PADRAO_TRECHO_S, MAX_TRECHO_S, MIN_TRECHO_S } from "./musica.js?v=4e617a26cb";
-import { NOVIDADES, limpaVisto, maisNovaId, novosDesde, dataCurta, temasPresentes, filtrar, agruparPorTema } from "./novidades.js?v=4e617a26cb";
-import { MAX_SUGESTAO, MAX_POR_DIA, POR_PAGINA, limpaSugestao, restantesHoje, dataCarimbo, corDaNota, limpaSugestoes, erroSugestao } from "./sugestoes.js?v=4e617a26cb";
-import { MODELOS, IDS_MODELOS, MODELO_PADRAO, MAX_TRANSCRICAO_S, limpaModelo, mbDoModelo, bytesDoModelo, estimativa, paraMono, limpaTranscricao } from "./transcricao.js?v=4e617a26cb";
-import { modeloBaixado, apagarModelo } from "./transcricao-arquivos.js?v=4e617a26cb";
-import * as PLM from "./playlist.js?v=4e617a26cb";
-import * as FILA from "./fila.js?v=4e617a26cb";
-import * as DIG from "./digitando.js?v=4e617a26cb";
-import * as POP from "./pop.js?v=4e617a26cb";
-import * as BUSCA from "./busca.js?v=4e617a26cb";
-import * as EMAIL from "./email.js?v=4e617a26cb";
-import * as CONV from "./convite.js?v=4e617a26cb";
-import * as RS from "./resumo.js?v=4e617a26cb";
-import * as DL from "./dados-locais.js?v=4e617a26cb";
-import { detectar as detectarFigurinha } from "./sticker.js?v=4e617a26cb";
-import { modeloResumoBaixado, baixarModeloResumo, apagarModeloResumo } from "./resumo-arquivos.js?v=4e617a26cb";
-import { criarMotor, sondarYoutube } from "./playlist-motor.js?v=4e617a26cb";
-import { ITENS, INFO, TITULOS_LOJA, tituloTexto, estadoDaLoja, silenciadoAte, emDestaque, avisosNovos, erroLoja, eSilenciado, horaFim, atrasoSusto, limpaPendentes, limpaArquivoSusto, MAX_JUMPSCARES, limpaEfeitos, efeitoAtivoDe, mensagemRecente, limpaFundos, fundoEfetivo } from "./loja.js?v=4e617a26cb";
-import { ACOES, LOJA, TITULOS, mediaDaLoja, coletaLigada, precoDaLoja, precoEfeito, precoFundo, precoPlaylist, PASSOS_MAX, minutosDoEfeito, regrasVazias, limpaRegras, igualRegras, marcoNovo, ajustaCampo, faixa, frase, fraseTexto, frasesLigadas, previa, textoSelos, saldoLimpo, erroRegras } from "./selos.js?v=4e617a26cb";
-import { riscoDeLocal as riscoDe } from "./aparelhos.js?v=4e617a26cb";
-import { novoId, idValido, resumo as resumoDisp, textoPendentes, nomeDoAparelho, AVISO_PENDENTE, erroAmigavel as erroDisp, ehRef, chaveSessao, limpaPrekeys, alvosDeEnvio, copiaPropriaValida, lotesDm, faltaMs, textoFalta, AVISO_RECUPERACAO, copiaGrupoValida, lotesGrupo, loteDeOutroAparelho, trabalhosDeEnvio, emLevas } from "./dispositivos.js?v=4e617a26cb";
-import { cleanImage, cleanVideo, cleanAudio, somDoVideo, decodificarAudio, trechoPcm, pcm16ParaWav, sealBytes, openBytes } from "./media.js?v=4e617a26cb";
-import { gerarSenha, empacotar, abrir as abrirHistorico, separar as separarBackup, MIN_SENHA_ARQUIVO } from "./historico.js?v=4e617a26cb";
-import { LADO, CAMINHO_OK, TIPOS_ENTRADA, desenhar, codificar, caminhoNovo } from "./avatar.js?v=4e617a26cb";
-import { createKeys, getLocalKeys, encrypt, decrypt, makeBackup, restoreBackup, safetyCode, mesmaChavePublica, fingerprint, deleteLocalKeys } from "./crypto.js?v=4e617a26cb";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=60ecf17bac";
+import { initiate, accept, canSend, encrypt as ratchetEncrypt, decrypt as ratchetDecrypt, validHeader, genDH, randomHex, bytes as toBytes, text as toText } from "./ratchet.js?v=60ecf17bac";
+import { montarFigurinhas } from "./figurinhas.js?v=60ecf17bac";
+import { getBlob, hasBlob, putBlob, delBlob } from "./store.js?v=60ecf17bac";
+import { recentesDoHistorico, ultimosDoHistorico, historicoComId, todoHistorico, acharNoHistorico, metaGet, metaPut, usoLocal, limparBlobs, BLOB_MAX, blobsUsados, exportarHistorico, importarHistorico, exportarFigurinhas, importarFigurinhas, commit, getSession, getActive, listSessions, getHistory, getSpks, addSpk, removeSpk, pruneSpks, wipeLocal, withLock } from "./store.js?v=60ecf17bac";
+import { citacao, citacaoGrupo, limpaCitacao, exibir, rotulo } from "./reply.js?v=60ecf17bac";
+import { comprimirVideo, suportaCompressao } from "./video.js?v=60ecf17bac";
+import { acharVideoLink } from "./videolink.js?v=60ecf17bac";
+import { rotuloHora, dataCompleta, rotuloNovas, textoNovas, contaOnline } from "./lista.js?v=60ecf17bac";
+import { resumoVistos, arcosDoAnel, textoVistos, textoLongoVistos, somarLinha, juntarLeituras, reciboDm, juntarRecibo, Escuta } from "./visto.js?v=60ecf17bac";
+import { lerSnapshot, textoDoSnapshot, SNAP_MAX } from "./snapshot.js?v=60ecf17bac";
+import { DIAS_TROCA, limpaUsuario, dataLiberada } from "./usuario.js?v=60ecf17bac";
+import { PALETA, estilosDaCor, primeiraLivre, corMaisDiferente, nomeDaCor } from "./cores.js?v=60ecf17bac";
+import { cargoDe, podeRemover, podeDarCargo, diferencaCargos, limpaFoto, cifrarFoto, abrirFoto as abrirFotoCifrada, partirTexto, mencionados, tokenMencao, sugerirMembros, MAX_MEMBROS, MAX_NOME, ehMid, limpaNome, novaChave, cifrarNome, abrirNome, embrulho, abrirEmbrulho, conteudoBate, lotes, montarGrupos, diferencaMembros, textoAviso, resumoMembros, contagem, corDoAutor } from "./grupo.js?v=60ecf17bac";
+import { porDia, publicavel, mesclar, resumir, sequencia, textoSequencia, tempoTexto, somarTela, noGrupoHa, ranking, totalDe, primeiroDia, diaLocal } from "./estatisticas.js?v=60ecf17bac";
+import { urlBusca, limpaBusca, janelaDoTrecho, limpaMusica, textoMusica, mmssCurto, combinar, destaque, PAGINA_RESULTADOS, MAX_BUSCA, termosAmpliados, termoTrilha, albumOficial, barrasDeOnda, PADRAO_TRECHO_S, MAX_TRECHO_S, MIN_TRECHO_S } from "./musica.js?v=60ecf17bac";
+import { NOVIDADES, limpaVisto, maisNovaId, novosDesde, dataCurta, temasPresentes, filtrar, agruparPorTema } from "./novidades.js?v=60ecf17bac";
+import { MAX_SUGESTAO, MAX_POR_DIA, POR_PAGINA, limpaSugestao, restantesHoje, dataCarimbo, corDaNota, limpaSugestoes, erroSugestao } from "./sugestoes.js?v=60ecf17bac";
+import { MODELOS, IDS_MODELOS, MODELO_PADRAO, MAX_TRANSCRICAO_S, limpaModelo, mbDoModelo, bytesDoModelo, estimativa, paraMono, limpaTranscricao } from "./transcricao.js?v=60ecf17bac";
+import { modeloBaixado, apagarModelo } from "./transcricao-arquivos.js?v=60ecf17bac";
+import * as PLM from "./playlist.js?v=60ecf17bac";
+import * as FILA from "./fila.js?v=60ecf17bac";
+import * as DIG from "./digitando.js?v=60ecf17bac";
+import * as POP from "./pop.js?v=60ecf17bac";
+import * as BUSCA from "./busca.js?v=60ecf17bac";
+import * as EMAIL from "./email.js?v=60ecf17bac";
+import * as CONV from "./convite.js?v=60ecf17bac";
+import * as RS from "./resumo.js?v=60ecf17bac";
+import * as DL from "./dados-locais.js?v=60ecf17bac";
+import * as SA from "./saude.js?v=60ecf17bac";
+import { detectar as detectarFigurinha } from "./sticker.js?v=60ecf17bac";
+import { modeloResumoBaixado, baixarModeloResumo, apagarModeloResumo } from "./resumo-arquivos.js?v=60ecf17bac";
+import { criarMotor, sondarYoutube } from "./playlist-motor.js?v=60ecf17bac";
+import { ITENS, INFO, TITULOS_LOJA, tituloTexto, estadoDaLoja, silenciadoAte, emDestaque, avisosNovos, erroLoja, eSilenciado, horaFim, atrasoSusto, limpaPendentes, limpaArquivoSusto, MAX_JUMPSCARES, limpaEfeitos, efeitoAtivoDe, mensagemRecente, limpaFundos, fundoEfetivo } from "./loja.js?v=60ecf17bac";
+import { ACOES, LOJA, TITULOS, mediaDaLoja, coletaLigada, precoDaLoja, precoEfeito, precoFundo, precoPlaylist, PASSOS_MAX, minutosDoEfeito, regrasVazias, limpaRegras, igualRegras, marcoNovo, ajustaCampo, faixa, frase, fraseTexto, frasesLigadas, previa, textoSelos, saldoLimpo, erroRegras } from "./selos.js?v=60ecf17bac";
+import { riscoDeLocal as riscoDe } from "./aparelhos.js?v=60ecf17bac";
+import { novoId, idValido, resumo as resumoDisp, textoPendentes, nomeDoAparelho, AVISO_PENDENTE, erroAmigavel as erroDisp, ehRef, chaveSessao, limpaPrekeys, alvosDeEnvio, copiaPropriaValida, lotesDm, faltaMs, textoFalta, AVISO_RECUPERACAO, copiaGrupoValida, lotesGrupo, loteDeOutroAparelho, trabalhosDeEnvio, emLevas } from "./dispositivos.js?v=60ecf17bac";
+import { cleanImage, cleanVideo, cleanAudio, somDoVideo, decodificarAudio, trechoPcm, pcm16ParaWav, sealBytes, openBytes } from "./media.js?v=60ecf17bac";
+import { gerarSenha, empacotar, abrir as abrirHistorico, separar as separarBackup, MIN_SENHA_ARQUIVO } from "./historico.js?v=60ecf17bac";
+import { LADO, CAMINHO_OK, TIPOS_ENTRADA, desenhar, codificar, caminhoNovo } from "./avatar.js?v=60ecf17bac";
+import { createKeys, getLocalKeys, encrypt, decrypt, makeBackup, restoreBackup, safetyCode, mesmaChavePublica, fingerprint, deleteLocalKeys } from "./crypto.js?v=60ecf17bac";
 
 const avisoDoLinkEmail = (() => { try { return EMAIL.avisoDoLink(location.hash || location.search); } catch { return null; } })(); // (o link de confirmação do e-mail volta ao site com o resultado no endereço)
 let conviteLink = (() => { // link de convite de grupo (#convite=segredo.chave): guardado só nesta aba até a pessoa decidir
@@ -262,7 +263,7 @@ async function start() {
   ensureSpk();
   await loadContacts();
   atualizarAviso2fa();
-  pedirProtecaoDados().catch(() => {}); setTimeout(() => { avisoAparelhoNovo().then((mostrou) => { if (!mostrou) lembrarBackup(); }).catch(() => {}); }, 3500);
+  pedirProtecaoDados().catch(() => {}); setTimeout(atualizarSaudeMenu, 5000); setTimeout(() => { avisoAparelhoNovo().then((mostrou) => { if (!mostrou) lembrarBackup(); }).catch(() => {}); }, 3500);
   sb.channel("msgs", { config: { private: true } })
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `recipient_id=eq.${uid}` }, (p) => naFila(() => onIncoming(p.new)))
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter: `sender_id=eq.${uid}` }, (p) => {
@@ -529,6 +530,7 @@ async function offerBackup(uid) {
 
 // ---------- Menu da conta (toque na sua foto, no topo) ----------
 function abrirMenu() {
+  atualizarSaudeMenu();
   blobsUsados(me.id).then((u) => { $("arm-resumo").textContent = `${fmtBytes(u.bytes)} neste aparelho`; }).catch(() => {}); $("menu-fundo").hidden = false; $("menu-conta").hidden = false; $("eu-foto").setAttribute("aria-expanded", "true"); $("menu-conta").querySelector("button")?.focus({ preventScroll: true }); }
 function fecharMenu(devolveFoco = true) {
   if ($("menu-conta").hidden) return;
@@ -788,6 +790,35 @@ async function desenharProtecao() {
 }
 $("arm-prot-pedir").onclick = async () => { const antes = await estadoDaProtecao(); await pedirProtecaoDados(); await desenharProtecao(); const depois = await estadoDaProtecao(); if (antes.persistido === false && depois.persistido === false) $("arm-msg").textContent = DL.dicaProtecaoNegada; else if (depois.persistido) $("arm-msg").textContent = "Pronto: o navegador vai proteger os dados do Lacre."; };
 $("arm-bk-fazer").onclick = async () => { $("armaz").close(); await abrirSeguranca(); await exportarMeuHistorico(); };
+// ---------- Saúde da conta: o que protege a conta, num lugar só (a conta é feita em saude.js) ----------
+let chaveNoServidor = null; // (uma vez que existe o backup da chave, não precisa perguntar de novo)
+async function lerSaude() {
+  const u = await usoLocal(me.id).catch(() => null);
+  if (chaveNoServidor !== true) { try { const { data, error } = await sb.from("key_backups").select("user_id").maybeSingle(); chaveNoServidor = error ? null : !!data; } catch { chaveNoServidor = null; } }
+  const itens = SA.itensSaude({ doisPassos: !!(await ativo2fa().catch(() => null)), backupMs: lerNum(chaveBackup()), mensagens: u?.mensagens ?? 0, protecao: DL.estadoProtecao(await estadoDaProtecao()).estado, temBackupChave: chaveNoServidor, aparelhos: { total: dispResumo.lista.length, pendentes: dispResumo.pendentes.length } });
+  return { itens, p: SA.pontuacao(itens) };
+}
+async function atualizarSaudeMenu() { try { const { p } = await lerSaude(), t = SA.avisoMenu(p), a = $("saude-aviso"); a.textContent = t; a.hidden = !t; } catch {} }
+const ACOES_SAUDE = {
+  backup: async () => { $("saude").close(); await abrirSeguranca(); await exportarMeuHistorico(); },
+  protecao: async () => { const antes = await estadoDaProtecao(); await pedirProtecaoDados(); const depois = await estadoDaProtecao(); if (antes.persistido === false && depois.persistido === false) note(DL.dicaProtecaoNegada); await desenharSaude(); },
+  "2fa": async () => { $("saude").close(); await abrirSeguranca(); },
+  frase: async () => { await offerBackup(me.id); chaveNoServidor = null; await desenharSaude(); },
+  aparelhos: async () => { $("saude").close(); $("aparelhos").showModal(); await desenharAparelhos(); },
+};
+async function desenharSaude() {
+  const { itens, p } = await lerSaude(), anel = $("saude-anel"), lista = $("saude-lista"); lista.replaceChildren();
+  anel.style.setProperty("--graus", p.graus + "deg"); anel.classList.toggle("ok", p.emOrdem); anel.setAttribute("aria-label", `${p.ok} de ${p.total} em ordem`); $("saude-num").textContent = `${p.ok}/${p.total}`;
+  const f = $("saude-frase"); f.replaceChildren(); if (p.emOrdem) f.textContent = p.frase; else { const [ini, ...resto] = p.frase.split(" para "); f.append(el("b", null, ini), " para " + resto.join(" para ")); }
+  for (const i of itens) {
+    const linha = el("div", `saude-linha ${i.estado}`), tx = el("div", "saude-tx"); tx.append(el("b", null, i.titulo), el("span", null, i.texto));
+    linha.append(el("span", "saude-ic", i.estado === "ok" ? "✓" : i.estado === "neutro" ? "?" : "!"), tx);
+    if (i.acao) { const b = el("button", "saude-bt" + (i.acao.leve ? " leve" : ""), i.acao.rotulo); b.type = "button"; b.dataset.acao = i.acao.id; b.setAttribute("aria-label", `${i.acao.rotulo}: ${i.titulo}`); b.onclick = () => ACOES_SAUDE[i.acao.id]?.().catch(() => {}); linha.append(b); }
+    lista.append(linha);
+  }
+  atualizarSaudeMenu();
+}
+$("saude-btn").onclick = async () => { fecharMenu(false); $("saude-num").textContent = "…"; $("saude-frase").textContent = "Conferindo…"; $("saude-lista").replaceChildren(); $("saude").showModal(); await desenharSaude(); };
 const nadaAbertoPorCima = () => !document.querySelector("dialog[open]");
 async function avisoAparelhoNovo() { // true se mostrou o aviso
   if (!me || !nadaAbertoPorCima() || !dispResumo.souAprovado) return false; const id = meuAparelhoId || dispResumo.eu?.ref || ""; if (!id) return false;
